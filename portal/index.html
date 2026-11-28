@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>七冻 · Engineering Atlas · 个人站与交互式专题学习馆</title>
+    <meta
+      name="description"
+      content="个人主页与交互式技术专题学习工作台汇总：一手源码拆解、交互图解、全量速查与实战决策树。"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#top">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span id="brand-name">七冻 · Engineering Atlas</span>
+          <span class="brand-chip" id="brand-badge">个人站 × 专题学习馆</span>
+        </a>
+
+        <nav class="topnav" aria-label="主导航">
+          <a href="#topics" class="nav-link">专题学习馆</a>
+          <a href="#principles" class="nav-link">构建方法论</a>
+          <a href="#about" class="nav-link">关于</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="btn-flat"
+            id="theme-toggle"
+            aria-label="切换深浅色主题"
+            title="切换深浅色主题"
+          >
+            <span id="theme-icon" aria-hidden="true">◐</span>
+            <span id="theme-label">浅色纸面</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="page-wrap">
+      <!-- Hero / Personal Intro -->
+      <section class="hero-card" id="about">
+        <div class="hero-main">
+          <div class="kicker-row">
+            <span class="kicker-pill tone-green">INTERACTIVE DIGITAL GARDEN</span>
+            <span class="handle-text" id="profile-handle">七冻 · @sunqidong6</span>
+          </div>
+          <h1 class="hero-title" id="profile-headline">
+            把复杂技术体系拆成可交互、可速查、可验证的专题工作台
+          </h1>
+          <p class="hero-bio" id="profile-bio"></p>
+
+          <div class="focus-row" id="profile-focus"></div>
+
+          <div class="hero-links" id="profile-links"></div>
+        </div>
+
+        <aside class="hero-stats" aria-label="站点概览">
+          <div class="stat-box tone-green">
+            <span class="stat-label">已上架专题</span>
+            <strong class="stat-value" id="stat-topics">1</strong>
+            <span class="stat-note">持续增量沉淀中</span>
+          </div>
+          <div class="stat-box tone-blue">
+            <span class="stat-label">部署形态</span>
+            <strong class="stat-value">100% 静态</strong>
+            <span class="stat-note">GitHub Pages 零后端</span>
+          </div>
+          <div class="stat-box tone-orange">
+            <span class="stat-label">公开安全</span>
+            <strong class="stat-value">自动脱敏</strong>
+            <span class="stat-note">CI 隐私门禁拦截</span>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Topics Hub -->
+      <section class="section-block" id="topics">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">TOPIC WORKBENCHES</div>
+            <h2 class="section-title">交互式专题学习馆</h2>
+          </div>
+
+          <div class="search-wrap">
+            <input
+              id="topic-search"
+              type="search"
+              class="search-input"
+              placeholder="检索专题标题、标签或内容（/ 聚焦）"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="filter-bar" id="tag-filters" role="group" aria-label="按标签筛选专题"></div>
+
+        <div class="topics-grid" id="topics-grid"></div>
+        <div class="empty-state" id="empty-state" hidden>
+          没有匹配的专题，试试清空筛选条件或更换关键词。
+        </div>
+      </section>
+
+      <!-- Principles -->
+      <section class="section-block" id="principles">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">HOW IT WORKS</div>
+            <h2 class="section-title">这座学习馆的 3 条构建原则</h2>
+          </div>
+        </div>
+
+        <div class="principles-grid" id="principles-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span id="footer-owner">七冻 · Engineering Atlas</span>
+        <span>·</span>
+        <span>Built as static micro-workbenches · Ready for GitHub Pages</span>
+      </div>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

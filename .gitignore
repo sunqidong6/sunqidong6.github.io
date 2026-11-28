@@ -1,0 +1,13 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+**/node_modules/
+**/dist/
+.DS_Store
+*.log
+
+# Local private files (never commit to public GitHub)
+.env
+.env.*
+.privacy-blocklist.local.txt
+topics/*/sources/

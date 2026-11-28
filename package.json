@@ -1,0 +1,15 @@
+{
+  "name": "personal-learning-hub",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Personal site + interactive learning workbenches hub (GitHub Pages ready)",
+  "scripts": {
+    "check:privacy": "node scripts/check-privacy.mjs",
+    "build": "node scripts/check-privacy.mjs && node scripts/build-site.mjs",
+    "preview": "node scripts/preview-site.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

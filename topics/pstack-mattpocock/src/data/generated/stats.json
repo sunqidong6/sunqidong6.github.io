@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-11-28T06:38:54.009Z",
+  "commits": {
+    "mattpocock": "bbadaa6",
+    "pstack": "b7b93c3"
+  },
+  "counts": {
+    "mattTotalSkills": 39,
+    "mattByBucket": {
+      "engineering": 20,
+      "productivity": 7,
+      "misc": 4,
+      "in-progress": 8
+    },
+    "mattUserOnly": 24,
+    "mattModelInvoked": 15,
+    "pstackTotalSkills": 59,
+    "pstackWorkflowSkills": 34,
+    "pstackPrinciples": 24,
+    "pstackPlaybooks": 22,
+    "pstackAgents": 2,
+    "pstackAutomations": 1,
+    "recommendedCoreCount": 10
+  }
+}

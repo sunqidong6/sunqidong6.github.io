@@ -1,0 +1,101 @@
+:root {
+  --bg: #f4ebe0;
+  --surface: #faf3e9;
+  --surface-alt: #efe4d5;
+  --surface-code: #f1e7d8;
+  --edge: #46413b;
+  --edge-soft: rgba(70, 65, 59, 0.22);
+  --edge-faint: rgba(70, 65, 59, 0.12);
+  --ink: #2c2824;
+  --ink-muted: #655d54;
+  --ink-faint: #8b8175;
+  --dot-grid: rgba(70, 65, 59, 0.14);
+  --pop-shadow: 1.5px 2.5px 0 var(--edge);
+  --pop-shadow-sm: 1px 1.5px 0 var(--edge);
+
+  /* Semantic pastel tokens (5 groups) */
+  --tint-green: #d8ecd8;
+  --ink-green: #1e4d2b;
+  --stroke-green: #3d754a;
+  --iso-lip-green: #a9cfa9;
+
+  --tint-purple: #e3dbf5;
+  --ink-purple: #3c296c;
+  --stroke-purple: #6b53a6;
+  --iso-lip-purple: #bfb2e3;
+
+  --tint-blue: #d6e6f6;
+  --ink-blue: #1d4368;
+  --stroke-blue: #3e6f9e;
+  --iso-lip-blue: #a9c7e6;
+
+  --tint-orange: #f7dfc6;
+  --ink-orange: #743912;
+  --stroke-orange: #b5652a;
+  --iso-lip-orange: #e3ba92;
+
+  --tint-gray: #e7dfd3;
+  --ink-gray: #4b453e;
+  --stroke-gray: #7c7469;
+  --iso-lip-gray: #cbc0b1;
+
+  --radius: 8px;
+  --radius-sm: 5px;
+  --font-mono: 'JetBrains Mono', 'Noto Sans SC', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme='dark'] {
+  --bg: #211e1a;
+  --surface: #2a2621;
+  --surface-alt: #332e28;
+  --surface-code: #1b1815;
+  --edge: #c9bfb2;
+  --edge-soft: rgba(201, 191, 178, 0.24);
+  --edge-faint: rgba(201, 191, 178, 0.12);
+  --ink: #efe8de;
+  --ink-muted: #b8aea2;
+  --ink-faint: #8d8479;
+  --dot-grid: rgba(201, 191, 178, 0.12);
+  --pop-shadow: 1.5px 2.5px 0 rgba(0, 0, 0, 0.65);
+  --pop-shadow-sm: 1px 1.5px 0 rgba(0, 0, 0, 0.55);
+
+  --tint-green: #243828;
+  --ink-green: #b7e5bf;
+  --stroke-green: #69a876;
+  --iso-lip-green: #17271b;
+
+  --tint-purple: #302847;
+  --ink-purple: #d4c6fa;
+  --stroke-purple: #9780d4;
+  --iso-lip-purple: #201a32;
+
+  --tint-blue: #223347;
+  --ink-blue: #b8d8f8;
+  --stroke-blue: #6aa0d4;
+  --iso-lip-blue: #162333;
+
+  --tint-orange: #422e1d;
+  --ink-orange: #f7cba0;
+  --stroke-orange: #d9894c;
+  --iso-lip-orange: #2d1e12;
+
+  --tint-gray: #35302a;
+  --ink-gray: #cfc6ba;
+  --stroke-gray: #8f867b;
+  --iso-lip-gray: #231f1b;
+}
+
+/* View Transition API circular wave theme switch */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}

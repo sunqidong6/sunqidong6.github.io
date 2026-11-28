@@ -1,0 +1,35 @@
+[
+  {
+    "slug": "pstack-mattpocock",
+    "number": "01",
+    "title": "pstack × mattpocock/skills · Agent 技能工程架构工作台",
+    "shortTitle": "Agent 技能工程双仓解剖",
+    "status": "live",
+    "tone": "green",
+    "updatedAt": "2026-11",
+    "category": "AI Agent 工程",
+    "tags": ["Agent Skills", "Prompt Engineering", "工作流编排", "源码解剖"],
+    "summary": "深度解剖 Cursor pstack（83 项资产）与 mattpocock/skills（39 项资产）两套代表性 Agent Skill 体系：对比“先对齐再动工”与“先验证再交付”的哲学冲突、路由架构、22 份 Playbook、24 条原子原则与混搭落地路线。",
+    "entryPath": "./topics/pstack-mattpocock/#/learn/landscape/1",
+    "secondaryLinks": [
+      {
+        "label": "122 项全量速查表",
+        "href": "./topics/pstack-mattpocock/#/cheatsheet"
+      }
+    ],
+    "metrics": [
+      { "label": "交互章节", "value": "6 章 · 18 步" },
+      { "label": "索引资产", "value": "122 项" },
+      { "label": "场景自测", "value": "6 题" }
+    ],
+    "highlights": [
+      "双仓 122 项技能 / Playbook / 原则全量可检索速查",
+      "同题实战双轨演练（Bug 修复、Review 门禁、环境进化）",
+      "通用 10 枚推荐起步基线与三步渐进式落地路线"
+    ],
+    "sources": [
+      { "label": "cursor/plugins (pstack)", "url": "https://github.com/cursor/plugins" },
+      { "label": "mattpocock/skills", "url": "https://github.com/mattpocock/skills" }
+    ]
+  }
+]
