@@ -35,9 +35,9 @@ export const CHAPTERS_03_04: Chapter[] = [
         durationMin: 6,
         level: '核心',
         objectives: [
-          { id: 'm-1', text: '区分工作记忆、情景记忆与语义记忆的存储周期与用途', completedAtStep: 2 },
-          { id: 'm-2', text: '了解 KV / 自然语言笔记 / 图谱 / 可执行代码 4 种记忆存储形态', completedAtStep: 3 },
-          { id: 'm-3', text: '掌握记忆合并整理（Consolidation）与日志脱敏流水线', completedAtStep: 5 },
+          { id: 'm-1', text: '区分工作记忆、情景记忆与语义记忆的存储周期与用途' },
+          { id: 'm-2', text: '了解 KV / 自然语言笔记 / 图谱 / 可执行代码 4 种记忆存储形态' },
+          { id: 'm-3', text: '掌握记忆合并整理（Consolidation）与日志脱敏流水线' },
         ],
         steps: [
           {
@@ -49,12 +49,6 @@ export const CHAPTERS_03_04: Chapter[] = [
             paragraphs: [
               '单次对话内的上下文是**短期工作记忆**，窗口一关便烟消云散。但真实个人助手或企业 Agent 需要跨周、跨月记住用户的技术栈、汇报偏好、历史决策和已否决方案。',
               '原书第 3 章（v3.0）用订票偏好变化、旅行日期与证件有效期说明用户记忆的三个核心判断：**该记什么、何时更新、取回后是否仍然适用**；除了向量召回与结构化查询，还可用 **Jev 类判断模型** 筛选当前任务真正用得上的记忆，防止过期偏好干扰决策。',
-            ],
-            kpis: [
-              { label: '核心挑战', value: '跨会话持久化', status: 'warn' },
-              { label: '评估维度 1', value: '准确提取事实', status: 'good' },
-              { label: '评估维度 2', value: '精准按需召回', status: 'good' },
-              { label: '评估维度 3', value: '冲突更新/遗忘', status: 'warn' },
             ],
             legend: [
               { color: P.blue, label: '短期会话窗口' },
@@ -85,12 +79,6 @@ export const CHAPTERS_03_04: Chapter[] = [
             paragraphs: [
               '把所有聊天记录一股脑塞进向量库，很快就会被噪声淹没。书中将 Agent 记忆划分为三层：',
               '- **工作记忆（Working）**：当前上下文窗口，高速、容量小；\n- **情景记忆（Episodic）**：按时间记录的“某天发生了某次故障及排查过程”；\n- **语义记忆（Semantic）**：从多次事件中提炼出的稳定事实与用户画像（如“生产库禁止无索引全表扫描”）。',
-            ],
-            kpis: [
-              { label: '工作记忆', value: '当前 Context', status: 'good' },
-              { label: '情景记忆', value: '带时间戳事件日志', status: 'neutral' },
-              { label: '语义记忆', value: '抽象事实与偏好', status: 'good' },
-              { label: '整理方向', value: '情景 → 提炼语义', status: 'good' },
             ],
             legend: [
               { color: P.blue, label: '短期工作区' },
@@ -134,12 +122,6 @@ export const CHAPTERS_03_04: Chapter[] = [
             paragraphs: [
               '原书对比了四种主流记忆表示：**① 结构化 KV/Profile**（查偏好最快）、**② Markdown/自然语言笔记**（可读可编辑，适合文件系统范式）、**③ 实体关系图谱**（擅长多跳推理）、**④ 可执行代码**（把验证过的流程固化成脚本函数，零误差复现）。',
               '实践表明，**混合表示**效果最好：用户基础档案用结构化字段，经验教训用 Markdown 笔记，反复执行的数据转换规则直接沉淀成代码。',
-            ],
-            kpis: [
-              { label: 'KV / Profile', value: '低延迟精确读', status: 'good' },
-              { label: 'Markdown 笔记', value: '人机皆可读改', status: 'good' },
-              { label: '知识图谱', value: '多跳关系推理', status: 'neutral' },
-              { label: '可执行代码', value: '100% 确定复用', status: 'good' },
             ],
             legend: [
               { color: P.blue, label: '声明式记忆' },
@@ -190,12 +172,6 @@ def sanitize_before_store(text: str) -> str:
     return ner_redact_entities(text)   # 二阶段实体识别兜底`,
               caption: '对应原书第 3 章隐私保护与 chapter3/log-sanitization 配套实验。',
             },
-            kpis: [
-              { label: '写入操作', value: 'ADD/UPD/DEL/NOOP', status: 'good' },
-              { label: '脱敏关卡', value: '正则 + NER 双层', status: 'good' },
-              { label: '密钥泄漏风险', value: '入库前截断', status: 'good' },
-              { label: '配套实验', value: 'log-sanitization', status: 'neutral' },
-            ],
             legend: [
               { color: P.rose, label: '敏感 PII 清洗层' },
               { color: P.green, label: '冲突合并入库' },
@@ -237,12 +213,6 @@ def sanitize_before_store(text: str) -> str:
                 because: '透明可控与硬脱敏是记忆系统的信任基石',
               },
             ],
-            kpis: [
-              { label: '核心分层', value: '工作/情景/语义', status: 'good' },
-              { label: '隐私底线', value: '落盘前脱敏', status: 'good' },
-              { label: '参考实现', value: 'mem0 / memobase', status: 'neutral' },
-              { label: '下一课', value: '混合检索与 Agentic RAG', status: 'neutral' },
-            ],
             legend: [{ color: P.violet, label: '记忆治理闭环' }],
             scene: {
               kind: 'iso-flow',
@@ -281,9 +251,9 @@ def sanitize_before_store(text: str) -> str:
         durationMin: 6,
         level: '核心',
         objectives: [
-          { id: 'r-1', text: '解释稠密向量检索的盲区（专有名词、错误码、精确型号）', completedAtStep: 1 },
-          { id: 'r-2', text: '掌握 Dense + Sparse (BM25) + RRF 融合 + Reranker 工业级管道', completedAtStep: 2 },
-          { id: 'r-3', text: '理解从“静态单次 RAG”到“Agentic RAG 自主多步检索”的范式升级', completedAtStep: 4 },
+          { id: 'r-1', text: '解释稠密向量检索的盲区（专有名词、错误码、精确型号）' },
+          { id: 'r-2', text: '掌握 Dense + Sparse (BM25) + RRF 融合 + Reranker 工业级管道' },
+          { id: 'r-3', text: '理解从“静态单次 RAG”到“Agentic RAG 自主多步检索”的范式升级' },
         ],
         steps: [
           {
@@ -295,12 +265,6 @@ def sanitize_before_store(text: str) -> str:
             paragraphs: [
               '稠密向量（Dense Embedding）擅长理解同义改写（“怎么退货”匹配“退款政策”），但对**精确标识符（错误码 `ERR_40912`、函数名 `convertToLlm`、产品型号）**往往表现糟糕——因为这些词在语义空间里缺乏泛化邻域。',
               '反之，稀疏关键词检索（BM25）能一击命中字面精确词，却听不懂口语化的同义表达。两者天生互补。',
-            ],
-            kpis: [
-              { label: 'Dense 强项', value: '语义与同义表达', status: 'good' },
-              { label: 'Dense 盲区', value: '报错码/专有名词', status: 'bad' },
-              { label: 'Sparse (BM25)', value: '字面精确匹配', status: 'good' },
-              { label: '最佳方案', value: '双路混合召回', status: 'good' },
             ],
             legend: [
               { color: P.blue, label: '稠密语义路' },
@@ -348,12 +312,6 @@ def sanitize_before_store(text: str) -> str:
     return sorted(scores.items(), key=lambda x: x[1], reverse=True)`,
               caption: '对应 chapter3/retrieval-pipeline/fusion.py 混合检索融合算法。',
             },
-            kpis: [
-              { label: '第一阶段', value: '双路宽召回 Top-50', status: 'good' },
-              { label: '融合公式', value: 'RRF 1/(60+rank)', status: 'good' },
-              { label: '第二阶段', value: 'Cross-Encoder 精排', status: 'good' },
-              { label: '最终送入', value: 'Top-5 高信噪比', status: 'good' },
-            ],
             legend: [
               { color: P.blue, label: '粗排召回' },
               { color: P.violet, label: 'RRF 融合' },
@@ -389,12 +347,6 @@ def sanitize_before_store(text: str) -> str:
             paragraphs: [
               '传统固定长度切块（Chunking）常常把一段文字切得没头没尾——比如切片里写着“本季度同比上涨 18%”，却丢失了它属于**哪家公司、哪一年、哪个业务线**。',
               '原书第 3 章介绍了 **上下文感知检索（Contextual Retrieval）**：入库建索引前，先用轻量模型结合整篇文档给每个 Chunk 补写 1–2 句背景前缀，再同时建 Dense 与 BM25 索引，大幅降低检索错配率。',
-            ],
-            kpis: [
-              { label: '传统分块痛点', value: '丢主语/丢年份', status: 'bad' },
-              { label: '改进手段', value: '入库前补背景前缀', status: 'good' },
-              { label: '额外成本', value: '一次性离线预处理', status: 'good' },
-              { label: '配套实验', value: 'contextual-retrieval', status: 'neutral' },
             ],
             legend: [
               { color: P.rose, label: '孤立无上下文切片' },
@@ -444,12 +396,6 @@ def sanitize_before_store(text: str) -> str:
               title: '文件系统范式崛起',
               text: '当知识库按清晰的目录树与 Markdown 组织时，Agent 直接用 `ls / grep / read` 往往比黑盒向量检索更精准、更可解释。',
             },
-            kpis: [
-              { label: '检索时机', value: 'Agent 按需自主调用', status: 'good' },
-              { label: '查询纠偏', value: '查不到自动换词重搜', status: 'good' },
-              { label: '多源工具', value: '向量+全文+目录精读', status: 'good' },
-              { label: '配套实验', value: 'chapter3/agentic-rag', status: 'neutral' },
-            ],
             legend: [
               { color: P.green, label: 'Agent 自主检索闭环' },
               { color: P.violet, label: '多形态知识源' },
@@ -499,12 +445,6 @@ def sanitize_before_store(text: str) -> str:
                 because: '保留文档标题、时间与主体后，粗排与精排精度同步跃升',
               },
             ],
-            kpis: [
-              { label: '工业基线', value: 'Dense+BM25+RRF+Rerank', status: 'good' },
-              { label: '前沿演进', value: 'Agentic RAG', status: 'good' },
-              { label: '本模块进度', value: 'Ch 3 完成', status: 'good' },
-              { label: '下一章', value: '工具设计与 MCP', status: 'neutral' },
-            ],
             legend: [{ color: P.violet, label: '知识获取管道' }],
             scene: {
               kind: 'iso-flow',
@@ -549,9 +489,9 @@ def sanitize_before_store(text: str) -> str:
         durationMin: 6,
         level: '核心',
         objectives: [
-          { id: 't-1', text: '按感知、执行、协作三大维度梳理 Agent 工具体系', completedAtStep: 1 },
-          { id: 't-2', text: '权衡专用工具、通用执行器与 Skill 三种能力表达形式', completedAtStep: 2 },
-          { id: 't-3', text: '掌握层次化组织与主动工具发现，破解 MCP 工具 Schema 膨胀难题', completedAtStep: 4 },
+          { id: 't-1', text: '按感知、执行、协作三大维度梳理 Agent 工具体系' },
+          { id: 't-2', text: '权衡专用工具、通用执行器与 Skill 三种能力表达形式' },
+          { id: 't-3', text: '掌握层次化组织与主动工具发现，破解 MCP 工具 Schema 膨胀难题' },
         ],
         steps: [
           {
@@ -563,12 +503,6 @@ def sanitize_before_store(text: str) -> str:
             paragraphs: [
               '第 4 章（v3.0）把 Agent 工具细分为五类：**① 感知工具（只读）**、**② 执行工具（改状态，需强校验与独立审查）**、**③ 协作工具**、**④ 用户沟通工具**与**⑤ 事件触发工具**。',
               '明确分类的最大价值是**分层定权与成本隔离**：只读感知工具可并发放行；高副作用执行工具与后台任务必须受沙盒与调度配额约束（v3.0 特别警示了“复制工作区写满 3 TB 磁盘”“后台任务占满百核服务器”等真实工程坑）。',
-            ],
-            kpis: [
-              { label: '感知工具', value: '只读 · 可安全并发', status: 'good' },
-              { label: '执行工具', value: '有副作用 · 强校验', status: 'warn' },
-              { label: '协作工具', value: '人机/多体协同', status: 'good' },
-              { label: '设计要点', value: '描述清晰 + 保真报错', status: 'good' },
             ],
             legend: [
               { color: P.blue, label: '感知类（无副作用）' },
@@ -603,12 +537,6 @@ def sanitize_before_store(text: str) -> str:
               '给模型暴露同一个能力有三种方式：**专用工具**（如 `create_jira_issue`，强 Schema 校验、易审计但数量易爆炸）、**通用执行器**（如 `bash` / `python`，极简灵活但依赖沙箱隔离）、**Skill**（用自然语言 SOP 教模型调用已有 CLI/脚本）。',
               '优秀实践往往做“薄工具 + 厚 Skill”：高频高危动作封装为强类型专用工具，长尾组合任务交给通用执行器 + Skill 手册。',
             ],
-            kpis: [
-              { label: '专用工具', value: '强校验 · 适合高危', status: 'good' },
-              { label: '通用执行器', value: '强组合 · 需强沙箱', status: 'warn' },
-              { label: 'Skill 手册', value: '零代码扩展长尾', status: 'good' },
-              { label: '参数保真', value: '避免有损摘要丢参', status: 'warn' },
-            ],
             legend: [
               { color: P.blue, label: '结构化强约束' },
               { color: P.green, label: '高灵活通用组合' },
@@ -636,12 +564,6 @@ def sanitize_before_store(text: str) -> str:
             paragraphs: [
               'MCP（Model Context Protocol）像 AI 世界的 USB-C，让工具一次开发、到处接入。但当一个 Agent 同时挂载浏览器、数据库、日历、Slack、GitHub 多个 MCP Server 时，**启动首轮就会灌入 80–150 个工具 Schema，吃掉 25k–50k Token！**',
               '更糟的是，名字相近的工具越多，模型选错工具的概率越高（工具选择退化），同时还浪费海量首轮输入费用。',
-            ],
-            kpis: [
-              { label: '全量挂载 MCP', value: '100+ 工具定义', status: 'bad' },
-              { label: '首轮 Schema 开销', value: '30k–50k tok', status: 'bad' },
-              { label: '选错工具概率', value: '随数量显著上升', status: 'bad' },
-              { label: '解决方向', value: '主动按需发现', status: 'good' },
             ],
             legend: [
               { color: P.rose, label: '未用到却常驻的工具 Schema' },
@@ -710,12 +632,6 @@ def sanitize_before_store(text: str) -> str:
 # Agent 首轮只挂载元工具 search_tools + execute_tool，保持前缀极小且稳定`,
               caption: '对应 chapter4/active-tool-discovery 主动工具发现机制。',
             },
-            kpis: [
-              { label: '常驻元工具', value: 'search + call', status: 'good' },
-              { label: '支持工具池', value: '100 → 10,000+', status: 'good' },
-              { label: 'KV Cache 友好', value: '不改头部 tools[]', status: 'good' },
-              { label: '召回方式', value: '工具库混合检索', status: 'neutral' },
-            ],
             legend: [
               { color: P.green, label: '发现并按需激活' },
               { color: P.blue, label: '静态元工具接口' },
@@ -758,12 +674,6 @@ def sanitize_before_store(text: str) -> str:
                 because: '高质量报错即最精准的即时上下文纠偏信号',
               },
             ],
-            kpis: [
-              { label: '三大类别', value: '感知/执行/协作', status: 'good' },
-              { label: '防膨胀方案', value: '主动发现 + Skill', status: 'good' },
-              { label: '本课进度', value: 'Ch 4 完成', status: 'good' },
-              { label: '下一课', value: 'Coding Agent 闭环', status: 'neutral' },
-            ],
             legend: [{ color: P.orange, label: '高质量工具契约' }],
             scene: {
               kind: 'iso-flow',
@@ -801,9 +711,9 @@ def sanitize_before_store(text: str) -> str:
         durationMin: 6,
         level: '核心',
         objectives: [
-          { id: 'ca-1', text: '理解 Coding Agent 的完整闭环：定位代码 → 局部编辑 → 执行验证 → 报错自修复', completedAtStep: 2 },
-          { id: 'ca-2', text: '掌握搜索工具（ripgrep/AST）与文件编辑工具（精确 Patch vs 整文件重写）的工程取舍', completedAtStep: 3 },
-          { id: 'ca-3', text: '领会“代码是通用 Agent 元能力”的 5 大应用（算术/逻辑/媒体/适配/自举）', completedAtStep: 4 },
+          { id: 'ca-1', text: '理解 Coding Agent 的完整闭环：定位代码 → 局部编辑 → 执行验证 → 报错自修复' },
+          { id: 'ca-2', text: '掌握搜索工具（ripgrep/AST）与文件编辑工具（精确 Patch vs 整文件重写）的工程取舍' },
+          { id: 'ca-3', text: '领会“代码是通用 Agent 元能力”的 5 大应用（算术/逻辑/媒体/适配/自举）' },
         ],
         steps: [
           {
@@ -815,12 +725,6 @@ def sanitize_before_store(text: str) -> str:
             paragraphs: [
               '如果只靠预设的静态工具，遇到“清洗一份非标准 CSV 并画 3 张统计图”这类长尾需求就会束手无策。但只要给 Agent 赋予**写代码并执行**的能力，它就能现场造出一次性专用工具！',
               '原书第 5 章点出核心判断：**代码是“能创造新工具的工具”**。数学计算、逻辑约束、格式转换、调用陌生 API，全部可以通过生成并运行脚本获得 100% 确定性结果。',
-            ],
-            kpis: [
-              { label: '纯自然语言推理', value: '易算错/易漂移', status: 'warn' },
-              { label: '代码执行验证', value: '确定性真值反馈', status: 'good' },
-              { label: '长尾适应力', value: '现场造工具', status: 'good' },
-              { label: '实验数量', value: 'Ch 5 共 16 个实验', status: 'neutral' },
             ],
             legend: [
               { color: P.green, label: '代码驱动确定性闭环' },
@@ -872,12 +776,6 @@ TOOLS = [
 # 核心护栏：每次 edit 后要求运行对应测试命令，用确定性 Exit Code 验收`,
               caption: '对应 chapter5/coding-agent 生产级编码代理工具与验收流。',
             },
-            kpis: [
-              { label: '核心工具数', value: '4–6 把正交工具', status: 'good' },
-              { label: '最关键信号', value: '编译器+测试报错', status: 'good' },
-              { label: '防越改越乱', value: 'Git 快照 + 重试上限', status: 'good' },
-              { label: '配套目录', value: 'chapter5/coding-agent', status: 'neutral' },
-            ],
             legend: [
               { color: P.blue, label: '探索与编辑' },
               { color: P.rose, label: '单测暴露缺陷' },
@@ -927,16 +825,6 @@ TOOLS = [
               '**搜索工具**：大仓库不能一次读全盘，必须组合 `glob`（看目录骨架）、`ripgrep`（毫秒级正则检索）和带行号的**按区间 `read_file`**，只把相关函数放进上下文。',
               '**编辑工具**：整文件重写既费输出 Token 又容易误删注释；行号 Diff 在模型数错行号时容易错位。工程界最稳健的方案是**唯一上下文片段匹配替换（Search-and-Replace Block）**，匹配不唯一时直接报错让模型补充上下文。',
             ],
-            diffs: [
-              { kind: 'remove', text: '整文件覆写：大文件耗 Token、易遗漏未改动代码块' },
-              { kind: 'add', text: '唯一文本锚点局部替换 + 按行区间精读 + 沙箱测试验证' },
-            ],
-            kpis: [
-              { label: '读取策略', value: '先检索再局部精读', status: 'good' },
-              { label: '编辑策略', value: '唯一上下文精确替换', status: 'good' },
-              { label: '防误删护栏', value: '匹配数≠1 即拒绝', status: 'good' },
-              { label: '输出节省', value: '比整写省 80%+ Token', status: 'good' },
-            ],
             legend: [
               { color: P.green, label: '精准低耗编辑' },
               { color: P.rose, label: '高风险脆弱做法' },
@@ -966,12 +854,6 @@ TOOLS = [
             paragraphs: [
               '既然赋予了 Shell/Python 执行能力，安全边界就必须建在**操作系统与容器隔离层**（Docker / Firecracker microVM / 无网络隔离沙箱），而非口头嘱咐模型别运行 `rm -rf`。',
               '同时配合**只读挂载敏感目录、临时副本工作区、CPU/内存/超时配额与外网白名单**，确保哪怕模型写出死循环或中了依赖包投毒，爆炸半径也严格锁死在一次性容器内。',
-            ],
-            kpis: [
-              { label: '执行隔离', value: '容器 / MicroVM 沙箱', status: 'good' },
-              { label: '资源配额', value: 'CPU/内存/超时强限', status: 'good' },
-              { label: '网络策略', value: '默认断网或白名单', status: 'good' },
-              { label: '文件安全', value: 'Git 独立分支/副本', status: 'good' },
             ],
             legend: [
               { color: P.rose, label: '沙箱硬隔离墙' },
@@ -1016,12 +898,6 @@ TOOLS = [
                 decision: '采用唯一上下文锚点编辑 + 修改后强制跑测试闭环',
                 because: '局部精确替换降低输出熵，测试反馈兜底正确性',
               },
-            ],
-            kpis: [
-              { label: '第一幕完结', value: 'Ch 1–5 构建闭环', status: 'good' },
-              { label: '元能力核心', value: 'Code-as-Tool', status: 'good' },
-              { label: '安全底线', value: '容器/微虚机隔离', status: 'good' },
-              { label: '下一模块', value: '多模态、评估与后训练', status: 'neutral' },
             ],
             legend: [{ color: P.green, label: '完整单 Agent 能力底座' }],
             scene: {

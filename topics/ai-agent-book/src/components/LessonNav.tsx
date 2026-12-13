@@ -15,14 +15,10 @@ export function LessonNav({
   lesson, number, nextLesson, mastered, onToggleMastered, onPrevStep, onNextStep,
 }: LessonNavProps) {
   const last = number === lesson.steps.length;
-  const goals = lesson.objectives.filter(obj => obj.completedAtStep === number);
   return (
     <nav className="step-rail" aria-label="本课步骤导航">
       <strong>本课 {number}/{lesson.steps.length}</strong>
       <span className="rail-lesson">{last && nextLesson ? '下一课 · ' + nextLesson.title : lesson.title}</span>
-      <span className="rail-goals" aria-live="polite">
-        {goals.length ? `本步对应 ${goals.length} 项收获` : '本步单独记录掌握状态'}
-      </span>
       <button type="button" className="step-nav-btn" aria-pressed={mastered} onClick={onToggleMastered}>
         {mastered ? '✓ 已掌握' : '标记掌握'}
       </button>

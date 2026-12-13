@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Maximize2, Minus, Pause, Play, Plus, RotateCcw, X } from 'lucide-react';
-import { stepKey } from '../utils/useProgress';
+import { Expand, GripVertical, Maximize2, Minus, Pause, PictureInPicture2, Play, Plus, RotateCcw, Shrink, X } from 'lucide-react';
+import { useDiagramWindow } from './stage/useDiagramWindow';
 import type { Lesson, LessonStep, StepBadge, StageScene, StepLegendItem } from '../types/lesson';
 import { SceneOutline } from './stage/SceneOutline';
 import { STAGE_MAX_ZOOM, STAGE_MIN_ZOOM, StageCanvas } from './stage/StageCanvas';
@@ -23,11 +23,10 @@ const BADGE_LABELS: Record<StepBadge, string> = {
 interface StagePanelProps extends PlaybackProps {
   lesson: Lesson;
   step: LessonStep;
-  mastered: Set<string>;
   onSelectStep: (idx: number) => void;
 }
 
-export function StagePanel({ lesson, step, mastered, onSelectStep, ...playback }: StagePanelProps) {
+export function StagePanel({ lesson, step, onSelectStep, ...playback }: StagePanelProps) {
   return (
     <section className="stage-panel" aria-label="本步图解">
       <header className="stage-header">
@@ -36,8 +35,7 @@ export function StagePanel({ lesson, step, mastered, onSelectStep, ...playback }
           <span className={`step-badge step-badge--${step.badge}`}>{BADGE_LABELS[step.badge]}</span>
           <nav className="step-segment-bar" aria-label="步骤切换">
             {lesson.steps.map((item, idx) => {
-              const done = mastered.has(stepKey(lesson.slug, item.stepNumber));
-              const label = `第 ${item.stepNumber} 步 · ${item.shortLabel}${done ? '（已掌握）' : ''}`;
+              const label = `第 ${item.stepNumber} 步 · ${item.shortLabel}`;
               return (
                 <button
                   key={item.stepNumber}
@@ -45,7 +43,7 @@ export function StagePanel({ lesson, step, mastered, onSelectStep, ...playback }
                   aria-current={step === item ? 'step' : undefined}
                   aria-label={label}
                   title={label}
-                  className={`step-segment${done ? ' step-segment--done' : ''}`}
+                  className="step-segment"
                   onClick={() => onSelectStep(idx)}
                 >
                   {item.stepNumber}
@@ -57,7 +55,7 @@ export function StagePanel({ lesson, step, mastered, onSelectStep, ...playback }
         <h1 className="stage-title">{step.title}</h1>
         <p className="stage-subtitle">{step.takeaway}</p>
       </header>
-      <Diagram scene={step.scene} legend={step.legend} animKey={lesson.slug + step.stepNumber} {...playback} />
+      <Diagram followScroll scene={step.scene} legend={step.legend} animKey={lesson.slug + step.stepNumber} {...playback} />
     </section>
   );
 }
@@ -66,9 +64,13 @@ interface DiagramProps extends PlaybackProps {
   scene: StageScene;
   legend?: StepLegendItem[];
   animKey: string;
+  followScroll?: boolean;
 }
 
-export function Diagram({ scene, legend, animKey, isPlaying, replayKey, onTogglePlay, onReplay }: DiagramProps) {
+export function Diagram({
+  scene, legend, animKey, isPlaying, replayKey, onTogglePlay, onReplay, followScroll = false,
+}: DiagramProps) {
+  const { slot, card, mode, floating, docked, large, save, handle } = useDiagramWindow(followScroll);
   const dialog = useRef<HTMLDialogElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [zoom, setZoom] = useState(1);
@@ -106,43 +108,81 @@ export function Diagram({ scene, legend, animKey, isPlaying, replayKey, onToggle
     />
   );
 
-  return (
-    <>
-      <div className="stage-card">
-        <div className="stage-hud">
-          <div className="stage-scene-title">{scene.title}</div>
-          <div className="stage-controls">
-            {playback}
-            <button type="button" className="stage-ctrl-btn stage-ctrl-btn--active" onClick={() => {
-              // Open at a readable scale on portrait phones, with the input side in view.
-              if (window.innerWidth < 760) {
-                const scale = Math.ceil(760 / window.innerWidth * 2) / 2;
-                setZoom(scale);
-                setPan({ x: (scale - 1) * window.innerWidth / 2, y: 0 });
-              }
-              setExpanded(true);
-              dialog.current?.showModal();
-            }}>
-              <Maximize2 size={14} /> 全屏看图
+  const openFullscreen = () => {
+    if (window.innerWidth < 760) {
+      const scale = Math.ceil(760 / window.innerWidth * 2) / 2;
+      setZoom(scale);
+      setPan({ x: (scale - 1) * window.innerWidth / 2, y: 0 });
+    }
+    setExpanded(true);
+    dialog.current?.showModal();
+  };
+
+  const controls = (
+    <div className="stage-controls">
+      {playback}
+      {floating && (
+        <button type="button" className="stage-ctrl-btn" onClick={() => save({ large: !large })}>
+          {large ? <Shrink size={14} /> : <Expand size={14} />}
+          {large ? '小窗' : '放大'}
+        </button>
+      )}
+      <button type="button" className="stage-ctrl-btn stage-ctrl-btn--active" onClick={openFullscreen}>
+        <Maximize2 size={14} /> 全屏看图
+      </button>
+    </div>
+  );
+
+  const diagram = (
+    <div ref={card} className={`stage-card${floating ? ' stage-pip' : ''}`} data-large={floating && large}>
+      <div className="stage-hud">
+        {floating ? (
+          <>
+            <button type="button" className="pip-handle" {...handle}
+              title={`${scene.title} · 拖动或用方向键移动`} aria-label="移动示意图">
+              <GripVertical size={17} />
+              <span className="stage-scene-title">{scene.title}</span>
             </button>
-          </div>
-        </div>
-        <SceneOutline scene={scene} />
-        {!expanded && canvas}
-        {legend && (
-          <div className="stage-legend" aria-label="图例">
-            {legend.map((item, idx) => (
-              <span key={idx} className="legend-item">
-                <span
-                  className={`legend-swatch ${item.dashed ? 'legend-swatch--dashed' : ''}`}
-                  style={{ background: item.color }}
-                />
-                {item.label}
-              </span>
-            ))}
-          </div>
+            <button type="button" className="pip-minimize" title="最小化" aria-label="最小化"
+              onClick={() => save({ minimized: true })}>
+              <Minus size={17} />
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="stage-scene-title">{scene.title}</div>
+            {controls}
+          </>
         )}
       </div>
+      <SceneOutline scene={scene} />
+      <div className="stage-surface">{!expanded && canvas}</div>
+      {floating ? controls : legend && (
+        <div className="stage-legend" aria-label="图例">
+          {legend.map((item, idx) => (
+            <span key={idx} className="legend-item">
+              <span
+                className={`legend-swatch ${item.dashed ? 'legend-swatch--dashed' : ''}`}
+                style={{ background: item.color }}
+              />
+              {item.label}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      {followScroll ? <div className="diagram-slot" data-docked={docked} ref={slot}>{diagram}</div> : diagram}
+      {!floating && mode !== 'inline' && (
+        <button type="button" className="diagram-shortcut"
+          onClick={mode === 'shortcut' ? openFullscreen : () => save({ minimized: false })}>
+          <PictureInPicture2 size={16} />
+          {mode === 'shortcut' ? '看图' : '查看示意图'}
+        </button>
+      )}
       <dialog ref={dialog} className="diagram-dialog" aria-label="全屏图解" onClose={() => {
         setExpanded(false);
         resetView();

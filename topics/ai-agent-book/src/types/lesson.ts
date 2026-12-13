@@ -10,10 +10,6 @@ export type StepBadge = 'PROBLEM' | 'MECHANISM' | 'SOLUTION' | 'INSIGHT' | 'RECA
 
 export type CalloutKind = 'idea' | 'tip' | 'warn';
 
-export type DiffKind = 'add' | 'change' | 'remove';
-
-export type KpiStatus = 'neutral' | 'good' | 'warn' | 'bad';
-
 export type SourceLanguage = 'py' | 'json' | 'yaml' | 'text';
 
 export type StageTone = 'neutral' | 'green' | 'violet' | 'blue' | 'orange' | 'rose';
@@ -331,17 +327,11 @@ export type StageScene = IsoFlowScene | TreeScene | TokenSlicesScene | SwimlaneS
 export interface LessonObjective {
   id: string;
   text: string;
-  completedAtStep: number;
 }
 
 export interface StepCallout {
   kind: CalloutKind;
   title?: string;
-  text: string;
-}
-
-export interface StepDiff {
-  kind: DiffKind;
   text: string;
 }
 
@@ -360,12 +350,6 @@ export interface RecapRow {
   because: string;
 }
 
-export interface StepKpi {
-  label: string;
-  value: string;
-  status?: KpiStatus;
-}
-
 export interface StepLegendItem {
   color: string;
   label: string;
@@ -380,10 +364,8 @@ export interface LessonStep {
   takeaway: string;
   paragraphs: string[];
   callout?: StepCallout;
-  diffs?: StepDiff[];
   sourceDrawer?: SourceDrawer;
   recapTable?: RecapRow[];
-  kpis: StepKpi[];
   legend?: StepLegendItem[];
   scene: StageScene;
 }

@@ -4,7 +4,6 @@ import {
   BookMarked,
   BookText,
   Check,
-  CheckSquare,
   ChevronRight,
   Code2,
   Copy,
@@ -12,28 +11,22 @@ import {
   FlaskConical,
   Lightbulb,
   Sparkles,
-  Square,
 } from 'lucide-react';
 import { BookExcerpt } from './BookExcerpt';
-import { stepKey } from '../utils/useProgress';
 import { bookForStep } from '../data/bookLinks';
 import type { Lesson, LessonStep } from '../types/lesson';
 import { renderRichText } from '../utils/richText';
 
 interface LessonNotesProps {
   lesson: Lesson;
-  mastered: Set<string>;
   step: LessonStep;
-  onSelectStep: (idx: number) => void;
   onOpenOriginalBook: (chapterId: string, headingQuery?: string) => void;
   onOpenLab: (chapterNum?: number) => void;
 }
 
 export function LessonNotes({
   lesson,
-  mastered,
   step,
-  onSelectStep,
   onOpenOriginalBook,
   onOpenLab,
 }: LessonNotesProps) {
@@ -49,10 +42,6 @@ export function LessonNotes({
       // Clipboard may be unavailable in restricted contexts
     }
   };
-
-  const completedObjCount = lesson.objectives.filter(
-    (obj) => mastered.has(stepKey(lesson.slug, obj.completedAtStep)),
-  ).length;
 
   const book = bookForStep(lesson.slug, step.stepNumber);
   const readChapter = () => onOpenOriginalBook(book.chapterId, book.headingQuery);
@@ -111,33 +100,6 @@ export function LessonNotes({
 
       <BookExcerpt {...book} onRead={readChapter} />
 
-      <details className="diff-box">
-        <summary>查看本步指标</summary>
-        <div className="kpi-strip">
-          {step.kpis.map(kpi => (
-            <div className="kpi-chip" key={kpi.label}>
-              <span className="kpi-label">{kpi.label}</span>
-              <strong className="kpi-value">{kpi.value}</strong>
-            </div>
-          ))}
-        </div>
-      </details>
-      {step.diffs && step.diffs.length > 0 && (
-        <details className="diff-box">
-          <summary>本步变化</summary>
-          <div className="diff-list">
-            {step.diffs.map((d, idx) => (
-              <div key={idx} className="diff-row">
-                <span className={`diff-mark diff-mark--${d.kind}`}>
-                  {d.kind === 'add' ? '+' : d.kind === 'remove' ? '−' : '~'}
-                </span>
-                <span>{renderRichText(d.text)}</span>
-              </div>
-            ))}
-          </div>
-        </details>
-      )}
-
       {/* Collapsible Source / Experiment Code Drawer */}
       {step.sourceDrawer && (
         <details className="source-drawer">
@@ -177,38 +139,14 @@ export function LessonNotes({
         </details>
       )}
 
-      <details className="objectives-box">
-        <summary className="objectives-toggle">
-          <span>
-            本课收获 ({completedObjCount}/{lesson.objectives.length})
-          </span>
-          <ChevronRight size={14} />
-        </summary>
-        <div className="objectives-list">
-          <p className="objective-help">
-            点击底栏「标记掌握」会保存当前步，并勾选步号对应的收获。
-            {!lesson.objectives.some(o => o.completedAtStep === step.stepNumber) &&
-              `第 ${step.stepNumber} 步没有对应收获，计数保持不变。`}
-          </p>
-          {lesson.objectives.map((obj) => {
-            const done = mastered.has(stepKey(lesson.slug, obj.completedAtStep));
-            return (
-              <div
-                key={obj.id}
-                className={`objective-row ${done ? 'objective-row--done' : ''}`}
-              >
-                <span className="objective-check" aria-hidden="true">
-                  {done ? <CheckSquare size={14} /> : <Square size={14} />}
-                </span>
-                <button type="button" className="objective-step" onClick={() => onSelectStep(obj.completedAtStep - 1)}>
-                  第 {obj.completedAtStep} 步
-                </button>
-                <span>{renderRichText(obj.text)}</span>
-              </div>
-            );
-          })}
-        </div>
-      </details>
+      {step.stepNumber === lesson.steps.length && (
+        <section className="lesson-checklist">
+          <h2>本课自检清单</h2>
+          <ul>
+            {lesson.objectives.map(obj => <li key={obj.id}>{renderRichText(obj.text)}</li>)}
+          </ul>
+        </section>
+      )}
 
       <div className="lab-pill-row">
         <button type="button" className="stage-ctrl-btn" onClick={() => onOpenLab(book.chapterNumber)}>

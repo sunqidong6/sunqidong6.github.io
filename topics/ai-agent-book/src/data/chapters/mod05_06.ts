@@ -35,9 +35,9 @@ export const CHAPTERS_05_06: Chapter[] = [
         durationMin: 6,
         level: '进阶',
         objectives: [
-          { id: 'mm-1', text: '理解同步请求-响应模型如何通过事件队列适应异步真实世界', completedAtStep: 1 },
-          { id: 'mm-2', text: '掌握全双工语音（VAD + 打断）与 Computer Use GUI 视觉动作闭环', completedAtStep: 3 },
-          { id: 'mm-3', text: '了解具身机器人中高层 VLA 规划与底层高频控制的安全解耦', completedAtStep: 4 },
+          { id: 'mm-1', text: '理解同步请求-响应模型如何通过事件队列适应异步真实世界' },
+          { id: 'mm-2', text: '掌握全双工语音（VAD + 打断）与 Computer Use GUI 视觉动作闭环' },
+          { id: 'mm-3', text: '了解具身机器人中高层 VLA 规划与底层高频控制的安全解耦' },
         ],
         steps: [
           {
@@ -49,12 +49,6 @@ export const CHAPTERS_05_06: Chapter[] = [
             paragraphs: [
               '真实世界不会等你“问一句答一句”：后台编译突然失败、监控告警突发、用户在 Agent 跑长任务中途插话改需求。',
               '原书第 6 章（2.0 版重组新章）把交互扩展拆为两个维度：**时序维度**（从同步阻塞升级为事件循环 + 队列唤醒 + 随时打断）与**模态维度**（文本 → 语音 / GUI 视觉 / 物理机械臂）。',
-            ],
-            kpis: [
-              { label: '传统交互', value: '同步阻塞一问一答', status: 'warn' },
-              { label: '异步架构', value: '事件队列 + 可打断', status: 'good' },
-              { label: '扩展维度', value: '时序 × 多模态', status: 'good' },
-              { label: '对应章节', value: '原书 2.0 第 6 章', status: 'neutral' },
             ],
             legend: [
               { color: P.blue, label: '后台异步事件' },
@@ -105,12 +99,6 @@ export const CHAPTERS_05_06: Chapter[] = [
               '原书 v3.0 重写了全双工语音章节：用 **200 毫秒时间片** 刻画输入与输出如何交错，并引入**前后台分离架构**——前台快模型直接处理对话与简单工具调用，耗时慢任务委派给后台执行（主对话上下文同步给后台，后台完成后只回传浓缩结论）。',
               '同时通过**语义 VAD**（判断用户是否真的说完而非短暂停顿）、事件筛选与视频**兴趣区域（AOI）**，决定哪些真实变化才值得唤醒高成本主模型，并在用户插话时毫秒级打断播报。',
             ],
-            kpis: [
-              { label: '体感延迟红线', value: '< 500 ms', status: 'good' },
-              { label: '关键能力', value: 'VAD + Barge-in 打断', status: 'good' },
-              { label: '架构形态', value: '流式级联 / 原生端到端', status: 'neutral' },
-              { label: '核心难点', value: '回声消除与轮次判断', status: 'warn' },
-            ],
             legend: [
               { color: P.blue, label: '音频流输入' },
               { color: P.green, label: '流式推理与播报' },
@@ -144,12 +132,6 @@ export const CHAPTERS_05_06: Chapter[] = [
               '大量遗留软件、桌面客户端和网页流程压根没有开放 API。**Computer Use** 把操作系统屏幕本身当作观察空间（Screenshot / Accessibility Tree），把鼠标点击 `(x, y)`、滚动和键盘输入当作动作空间。',
               '工程上的关键权衡：**能走 DOM / Accessibility Tree / API 的优先走结构化接口，纯视觉坐标点击做兜底**，并配合动作前后截图校验，避免页面还没加载完就点错按钮。',
             ],
-            kpis: [
-              { label: '观察空间', value: '截图 + AXTree/DOM', status: 'good' },
-              { label: '动作空间', value: 'Click / Type / Scroll', status: 'good' },
-              { label: '主要挑战', value: '坐标漂移与弹窗干扰', status: 'warn' },
-              { label: '典型实验', value: 'browser-use / CUA', status: 'neutral' },
-            ],
             legend: [
               { color: P.blue, label: '屏幕视觉观察' },
               { color: P.green, label: 'GUI 动作执行' },
@@ -180,12 +162,6 @@ export const CHAPTERS_05_06: Chapter[] = [
             paragraphs: [
               '到了第 6 章的具身机器人（如 XLeRobot 整理桌面），LLM 每秒 1 次的推理速度根本无法直接控制需要 50–100Hz 闭环平衡的机械臂关节。',
               '因此物理世界 Agent 必然采用**快慢双系统分层**：高层 VLM/Agent（~1Hz）负责理解任务与拆分技能指令；底层 VLA 策略或伺服控制器（~50Hz）负责平滑轨迹执行与力矩碰撞保护。',
-            ],
-            kpis: [
-              { label: '高层慢思考', value: 'VLM 规划 (~1 Hz)', status: 'good' },
-              { label: '底层快控制', value: 'VLA / 伺服 (50+ Hz)', status: 'good' },
-              { label: '安全底线', value: '物理限位与急停硬锁', status: 'warn' },
-              { label: '核心难题', value: 'Sim2Real 迁移落差', status: 'warn' },
             ],
             legend: [
               { color: P.violet, label: '低频高层语义规划' },
@@ -228,12 +204,6 @@ export const CHAPTERS_05_06: Chapter[] = [
                 because: '既不破坏单次工具原子性，又能及时响应人类反馈',
               },
             ],
-            kpis: [
-              { label: 'Ch 6 完结', value: '多模态与异步', status: 'good' },
-              { label: '设计通则', value: '快慢系统分层解耦', status: 'good' },
-              { label: '下一课', value: 'Agent 评估与统计显著性', status: 'neutral' },
-              { label: '配套目录', value: 'chapter6/', status: 'neutral' },
-            ],
             legend: [{ color: P.blue, label: '多模态扩展原则' }],
             scene: {
               kind: 'iso-flow',
@@ -271,9 +241,9 @@ export const CHAPTERS_05_06: Chapter[] = [
         durationMin: 6,
         level: '核心',
         objectives: [
-          { id: 'ev-1', text: '明白为何不能只测最终回答文本，必须测“隔离环境中的最终状态变化”', completedAtStep: 1 },
-          { id: 'ev-2', text: '掌握三层打分器组合：确定性断言 + Rubric/否决项 + 校准 LLM-Judge', completedAtStep: 3 },
-          { id: 'ev-3', text: '用 `pass@k` / `pass^k` 与显著性检验区分真实提升与随机波动', completedAtStep: 4 },
+          { id: 'ev-1', text: '明白为何不能只测最终回答文本，必须测“隔离环境中的最终状态变化”' },
+          { id: 'ev-2', text: '掌握三层打分器组合：确定性断言 + Rubric/否决项 + 校准 LLM-Judge' },
+          { id: 'ev-3', text: '用 `pass@k` / `pass^k` 与显著性检验区分真实提升与随机波动' },
         ],
         steps: [
           {
@@ -285,12 +255,6 @@ export const CHAPTERS_05_06: Chapter[] = [
             paragraphs: [
               '大模型输出带有随机性，而且 Agent 是多步动态交互系统：改了一句提示词，可能修好了 Case A，却悄悄弄坏了 Case B 到 Case F。',
               '原书第 7 章以 **`τ²-bench` 电信客服任务**为例指出：评估 Agent 必须检验**两件事**——① 最终数据库/环境状态是否真的改对了（Outcome），② 中间有没有违规泄密、乱调高危接口或绕远路（Trajectory）。',
-            ],
-            kpis: [
-              { label: '纯肉眼试跑', value: '极易被噪声欺骗', status: 'bad' },
-              { label: '评估对象 1', value: '环境最终状态', status: 'good' },
-              { label: '评估对象 2', value: '执行轨迹与合规性', status: 'good' },
-              { label: '标准案例', value: 'τ²-bench Telecom', status: 'neutral' },
             ],
             legend: [
               { color: P.blue, label: '隔离沙箱评估环境' },
@@ -323,12 +287,6 @@ export const CHAPTERS_05_06: Chapter[] = [
             paragraphs: [
               '不要把所有判断全丢给一个模糊的“请给它打 1–10 分”的 LLM 裁判。书中推荐**三层分层打分**：',
               '1. **确定性硬断言**（单测、数据库状态）；2. **Rubric 细则 + 一票否决项**（v3.0 补充了用 **Jev 类判断模型**批量检查 Rubric）；3. **配对回归与任务成本**：总分提高时，仍要逐题对比配对结果，避免新能力涨分掩盖旧能力悄悄退步。',
-            ],
-            kpis: [
-              { label: '第一层', value: '代码/状态硬断言', status: 'good' },
-              { label: '第二层', value: 'Rubric + 否决项', status: 'good' },
-              { label: '第三层', value: '成对 LLM-Judge', status: 'good' },
-              { label: '防偏置', value: '盲评 + 交换顺序', status: 'warn' },
             ],
             sourceDrawer: {
               title: '状态断言 + Rubric 否决项评估骨架',
@@ -377,12 +335,6 @@ export const CHAPTERS_05_06: Chapter[] = [
             paragraphs: [
               '一个任务单次成功率 80%，听起来不错。但在真实生产中如果客户要求**连续 5 次都稳定成功（`pass^5`）**，概率会骤降到 `0.8^5 ≈ 32.8%`！',
               '原书第 7 章强调：**跑 10 道题涨了 1 题（+10%）在统计学上往往完全不显著**。科学评估需要足够样本量、多次重复采样计算置信区间，并用配对检验确认版本 A 真的稳赢版本 B。',
-            ],
-            kpis: [
-              { label: 'pass@k', value: 'k 次里至少对 1 次', status: 'neutral' },
-              { label: 'pass^k', value: '连续 k 次全部成功', status: 'warn' },
-              { label: '单次 80% → pass^5', value: '仅 32.8%!', status: 'bad' },
-              { label: '单次 95% → pass^5', value: '提升至 77.4%', status: 'good' },
             ],
             legend: [
               { color: P.green, label: '高稳定基线 (p=0.95)' },
@@ -435,12 +387,6 @@ export const CHAPTERS_05_06: Chapter[] = [
             paragraphs: [
               '公开榜单（SWE-bench / τ²-bench）只能帮你挑候选底座，真正决定你产品成败的是**内部回归评估集**：把线上每一条真实用户失败 Trace 脱敏后加进回归集，分类归因（上下文缺失？工具描述歧义？模型推理失败？），做到“踩过的坑永不复发”。',
             ],
-            kpis: [
-              { label: '数据来源', value: '线上失败 Trace 回流', status: 'good' },
-              { label: '起步规模', value: '15–30 条高价值用例', status: 'good' },
-              { label: '核心产出', value: '错误归因分布图', status: 'good' },
-              { label: '上游桥梁', value: '评估环境 → RL 仿真', status: 'neutral' },
-            ],
             legend: [
               { color: P.blue, label: '线上观测 Trace' },
               { color: P.green, label: '回归测试护城河' },
@@ -483,12 +429,6 @@ export const CHAPTERS_05_06: Chapter[] = [
                 because: '相对比较（A 还是 B 更好）远比绝对打分（7 分 vs 8 分）稳定',
               },
             ],
-            kpis: [
-              { label: '核心理念', value: '用证据替代直觉', status: 'good' },
-              { label: '稳定性指标', value: 'pass^k + 置信区间', status: 'good' },
-              { label: 'Ch 7 完结', value: '评估与可观测', status: 'good' },
-              { label: '下一课', value: '模型后训练四阶段', status: 'neutral' },
-            ],
             legend: [{ color: P.green, label: '评估驱动工程闭环' }],
             scene: {
               kind: 'iso-flow',
@@ -524,9 +464,9 @@ export const CHAPTERS_05_06: Chapter[] = [
         durationMin: 7,
         level: '进阶',
         objectives: [
-          { id: 'pt-1', text: '理清预训练 → Mid-training → SFT → RL 四阶段的分工与数据形态', completedAtStep: 1 },
-          { id: 'pt-2', text: '理解为何 SFT 擅长学格式与模仿，而 RL 才能激发出真正的试错泛化能力', completedAtStep: 2 },
-          { id: 'pt-3', text: '看懂一次组相对强化学习（如 GRPO：16 次 Rollout → 优势计算 → 策略更新）', completedAtStep: 3 },
+          { id: 'pt-1', text: '理清预训练 → Mid-training → SFT → RL 四阶段的分工与数据形态' },
+          { id: 'pt-2', text: '理解为何 SFT 擅长学格式与模仿，而 RL 才能激发出真正的试错泛化能力' },
+          { id: 'pt-3', text: '看懂一次组相对强化学习（如 GRPO：16 次 Rollout → 优势计算 → 策略更新）' },
         ],
         steps: [
           {
@@ -537,12 +477,6 @@ export const CHAPTERS_05_06: Chapter[] = [
             takeaway: '预训练学习基础能力，中期训练补充领域知识，监督微调示范行为，强化学习用反馈调整策略。',
             paragraphs: [
               '第 8 章把模型训练拆成清晰的四个接力棒：**① Pre-training**（海量通用语料，建立世界知识底座）；**② Mid-training**（注入长上下文、代码仓库、推理语料，拉高基础能力天花板）；**③ SFT**（高质量示范轨迹微调，教会工具格式与基本风格）；**④ RL（强化学习）**（在真实/仿真环境中自己试错拿奖励，内化多步规划与纠错本能）。',
-            ],
-            kpis: [
-              { label: 'Pre-training', value: '通用知识与语言', status: 'neutral' },
-              { label: 'Mid-training', value: '长上下文+代码能力', status: 'good' },
-              { label: 'SFT', value: '示范轨迹模仿', status: 'good' },
-              { label: 'RL', value: '环境反馈自我探索', status: 'good' },
             ],
             legend: [
               { color: P.blue, label: '无监督 / 领域注入' },
@@ -576,12 +510,6 @@ export const CHAPTERS_05_06: Chapter[] = [
               '模型先通过监督微调（SFT）学会按格式答题。研究者随后在相同计算预算下，比较继续模仿示范和根据结果奖励进行强化学习（RL）的效果。',
               '**在文字版新规则测试中**，继续 SFT 的成功率从 11.5% 降到 3.4%，RL 则从 11.5% 升到 15.0%。这个结果取决于任务、示范覆盖和评分方式。',
             ],
-            kpis: [
-              { label: '原书实验', value: '8-11 · GeneralPoints' },
-              { label: '测试条件', value: '文字版 GP-L 新规则' },
-              { label: '继续 SFT', value: '减少 8.1 个百分点' },
-              { label: '改用 RL', value: '增加 3.5 个百分点' },
-            ],
             scene: {
               kind: 'swimlane',
               title: '实验 8-11 · GP-L 新规则测试的答题成功率',
@@ -613,12 +541,6 @@ export const CHAPTERS_05_06: Chapter[] = [
             paragraphs: [
               '以组相对策略优化（如 **GRPO**）为例：针对同一个编程/工具任务，先让当前策略模型并行采样 **G = 16 条完整交互轨迹（Rollout）**，全部放进第 7 章搭建的沙箱环境跑自动验收打分。',
               '然后**在组内做归一化相对优势（Advantage）**：跑通单测的高分轨迹获得正优势（提高其决策概率），死循环或报错的轨迹获得负优势（降低概率），无需训练额外的 Critic 价值网络即可完成一次稳健权重更新。',
-            ],
-            kpis: [
-              { label: '单题并行采样', value: 'G = 16 条轨迹', status: 'good' },
-              { label: '奖励来源', value: '可验证沙箱 Verifier', status: 'good' },
-              { label: '优势计算', value: '组内均值/方差归一化', status: 'good' },
-              { label: '显存优势', value: '省去独立 Critic 网络', status: 'good' },
             ],
             legend: [
               { color: P.blue, label: '并行 Rollout 采样' },
@@ -685,12 +607,6 @@ export const CHAPTERS_05_06: Chapter[] = [
     return mask`,
               caption: '对应原书第 8 章多轮强化学习信用分配与 chapter8/ 后训练实验。',
             },
-            kpis: [
-              { label: '头号陷阱', value: 'Reward Hacking', status: 'bad' },
-              { label: '防篡改铁律', value: '验收脚本容器只读', status: 'good' },
-              { label: '多轮梯度掩码', value: 'Mask 掉 Tool 返回', status: 'good' },
-              { label: '信用分配', value: '长程多步归因难', status: 'warn' },
-            ],
             legend: [
               { color: P.green, label: '计算策略梯度 (Mask=1)' },
               { color: P.rose, label: '环境观察掩码 (Mask=0)' },
@@ -747,12 +663,6 @@ export const CHAPTERS_05_06: Chapter[] = [
                 because: 'RL 能突破模仿上限，让模型针对你的专属环境习得深度试错策略',
               },
             ],
-            kpis: [
-              { label: '首选杠杆', value: 'Context & Harness', status: 'good' },
-              { label: '降本利器', value: '强→弱 SFT 蒸馏', status: 'good' },
-              { label: '突破上限', value: '可验证环境 RL', status: 'good' },
-              { label: '下一章', value: '持续进化与多 Agent', status: 'neutral' },
-            ],
             legend: [{ color: P.green, label: '逐级投入阶梯' }],
             scene: {
               kind: 'iso-flow',
@@ -797,9 +707,9 @@ export const CHAPTERS_05_06: Chapter[] = [
         durationMin: 7,
         level: '进阶',
         objectives: [
-          { id: 'ma-1', text: '掌握 Agent 持续进化的 4 种层次：更新知识、更新指令、更新程序、更新参数', completedAtStep: 1 },
-          { id: 'ma-2', text: '厘清多 Agent 真正优于单 Agent 的三大条件（上下文隔离 / 专业分工 / 并行吞吐）', completedAtStep: 2 },
-          { id: 'ma-3', text: '对比共享上下文与隔离上下文协作拓扑，识别并防范多 Agent 经典失败模式', completedAtStep: 5 },
+          { id: 'ma-1', text: '掌握 Agent 持续进化的 4 种层次：更新知识、更新指令、更新程序、更新参数' },
+          { id: 'ma-2', text: '厘清多 Agent 真正优于单 Agent 的三大条件（上下文隔离 / 专业分工 / 并行吞吐）' },
+          { id: 'ma-3', text: '对比共享上下文与隔离上下文协作拓扑，识别并防范多 Agent 经典失败模式' },
         ],
         steps: [
           {
@@ -811,12 +721,6 @@ export const CHAPTERS_05_06: Chapter[] = [
             paragraphs: [
               '普通软件发布后就停止成长，而 Agent 每天都在产生海量真实交互轨迹和成败反馈。原书第 9 章把持续进化归纳为**从快到慢、从轻到重的四个层次**：',
               '1. **更新知识/记忆**（秒级，沉淀经验案例库）；2. **更新指令/Skill**（小时级，基于失败轨迹自动提炼或修正 SOP）；3. **更新程序/工具**（天级，自动修复工具脚本和护栏）；4. **更新模型参数**（周/月级，把积累的成功/失败轨迹回灌 SFT/RL）。',
-            ],
-            kpis: [
-              { label: 'L1 更新知识', value: '秒级 · 经验记忆库', status: 'good' },
-              { label: 'L2 更新指令', value: '小时级 · Skill/Prompt', status: 'good' },
-              { label: 'L3 更新程序', value: '天级 · 工具与验证器', status: 'good' },
-              { label: 'L4 更新参数', value: '周级 · SFT / RL', status: 'neutral' },
             ],
             legend: [
               { color: P.green, label: '轻量高频在线进化' },
@@ -854,12 +758,6 @@ export const CHAPTERS_05_06: Chapter[] = [
             paragraphs: [
               '别为了“炫酷架构”强行拆出 5 个角色互相寒暄！如果一个单 Agent 在单个清晰上下文里能顺畅搞定，拆成多 Agent 只会增加通信损耗和信息衰减。',
               '原书总结了多 Agent **真正产生净收益的 3 个硬理由**：① **上下文隔离**（每个子任务会读几万行日志，必须隔离在各自干净窗口里，只把浓缩结论交回主控）；② **真正并行提速**（多个独立模块同时探索/编码/审查）；③ **安全与视角独立**（写代码者与独立审查者分离，避免自吹自擂）。',
-            ],
-            kpis: [
-              { label: '核心收益 1', value: '隔离噪声保主窗', status: 'good' },
-              { label: '核心收益 2', value: '多路并行缩短耗时', status: 'good' },
-              { label: '核心收益 3', value: '独立视角交叉核验', status: 'good' },
-              { label: '反模式警惕', value: '为拆而拆徒增通信税', status: 'bad' },
             ],
             legend: [
               { color: P.green, label: '清爽的主控上下文' },
@@ -904,12 +802,6 @@ export const CHAPTERS_05_06: Chapter[] = [
               '书中按“上下文是否共享”把多 Agent 分成两大类：',
               '- **共享上下文（如 Sequential Handoff / 阶段切换）**：对话历史依次交给不同阶段专家，信息零损耗；\n- **隔离上下文（如 `dsh-superagent` 线程/待办/独立工作区交接订阅）**：各子 Agent 互不污染窗口；v3.0 还补充了**竞速分支（Racing Branches）**模式——多条思路并行探索，一旦某分支率先通过验收即登记获选结果并取消其余工作，用可控算力换取确定交付。',
             ],
-            kpis: [
-              { label: '共享上下文', value: '零信息丢损 · 适合接力', status: 'good' },
-              { label: '隔离上下文', value: '高并行 · 抗窗口爆炸', status: 'good' },
-              { label: '共享工件载体', value: 'Git 分支 / 共享黑板', status: 'good' },
-              { label: '协作契约', value: '明确定义完成标准', status: 'warn' },
-            ],
             legend: [
               { color: P.blue, label: '共享上下文接力 (Handoff)' },
               { color: P.green, label: '隔离上下文并行 (Worker)' },
@@ -950,12 +842,6 @@ export const CHAPTERS_05_06: Chapter[] = [
               '多个 Agent 协作时会出现单 Agent 不会遇到的问题：① **电话传话失真**（主控给子 Agent 的 Brief 漏掉关键约束，导致做偏）；② **并发写冲突**（两个编码子 Agent 同时改同一个文件互相覆盖）；③ **礼貌死循环**（Agent A 与 B 互相客套反复确认烧光预算）；④ **责任稀释**（互相以为对方做了验证）。',
               '解法直白而硬核：**独立工作副本（Git worktree/branch）防写冲突 + 结构化交接契约 + 全局步数/费用总预算 + 最终独立验收者**。',
             ],
-            kpis: [
-              { label: '防写冲突', value: '每 Worker 独立副本', status: 'good' },
-              { label: '防传话失真', value: '结构化 Task Brief', status: 'good' },
-              { label: '防客套死循环', value: '全局轮次/费用上限', status: 'good' },
-              { label: '防责任稀释', value: '显式定义 Done 标准', status: 'good' },
-            ],
             legend: [
               { color: P.rose, label: '典型多体失败模式' },
               { color: P.green, label: '对应工程防线' },
@@ -989,12 +875,6 @@ export const CHAPTERS_05_06: Chapter[] = [
             takeaway: '执行记录暴露失败原因，评估验证改动结果，再据此选择改进系统还是训练模型。',
             paragraphs: [
               '回头俯瞰整本《深入理解 AI Agent》：它由三幕构成——**第一幕（Ch 1–5）亲手造出一个强悍的单 Agent**；**第二幕（Ch 7–9）用评估、后训练与轨迹进化让它科学变强**；**第三幕（Ch 6 & 10）把它的感官扩展到多模态物理世界，并扩展成多 Agent 协作组织**。',
-            ],
-            kpis: [
-              { label: '第一幕 Ch1–5', value: '构建可用 Agent', status: 'good' },
-              { label: '第二幕 Ch7–9', value: '科学评估与进化', status: 'good' },
-              { label: '第三幕 Ch6,10', value: '多模态与多体协同', status: 'good' },
-              { label: '核心起点', value: 'LLM+上下文+工具', status: 'good' },
             ],
             legend: [
               { color: P.green, label: '第一幕：构建' },
@@ -1043,12 +923,6 @@ export const CHAPTERS_05_06: Chapter[] = [
                 decision: '只有当单上下文装不下/需并行时拆多体，榨干 Harness 后再训模型',
                 because: '克制复杂度，把算力和研发精力花在真正卡脖子的瓶颈上',
               },
-            ],
-            kpis: [
-              { label: '全书课程', value: '6 模块 12 课完结', status: 'good' },
-              { label: '开源原书', value: 'bojieli/ai-agent-book', status: 'good' },
-              { label: '配套实验', value: '109 个可复现实验', status: 'good' },
-              { label: '速查入口', value: '顶部 Cheatsheet', status: 'good' },
             ],
             legend: [{ color: P.green, label: '恭喜通关全书架构图解！' }],
             scene: {

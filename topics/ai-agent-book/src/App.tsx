@@ -352,7 +352,6 @@ export function App() {
           <div className="lesson-scroll">
             <article className="lesson-content" key={id}>
               <StagePanel
-                mastered={mastered}
                 onSelectStep={handleSelectStep}
                 lesson={currentLesson}
                 step={currentStep}
@@ -363,10 +362,8 @@ export function App() {
               />
 
               <LessonNotes
-                mastered={mastered}
                 lesson={currentLesson}
                 step={currentStep}
-                onSelectStep={handleSelectStep}
                 onOpenOriginalBook={handleOpenBook}
                 onOpenLab={handleOpenLab}
               />
