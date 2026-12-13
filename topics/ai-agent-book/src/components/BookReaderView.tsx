@@ -24,7 +24,7 @@ interface LoadedBookChapter {
   markdown: string;
 }
 
-interface QuizItem {
+export interface QuizItem {
   id: string;
   num: number;
   stars: string;
@@ -35,8 +35,9 @@ interface QuizItem {
 interface BookReaderViewProps {
   chapterId: string;
   headingQuery?: string;
+  quizId?: string;
   onSelectChapter: (chapterId: string, headingQuery?: string) => void;
-  onJumpToLesson: (slug: string) => void;
+  onJumpToLesson?: (slug: string, step?: number) => void;
   onOpenLabChapter: (chapterNum: number) => void;
 }
 
@@ -70,6 +71,7 @@ function loadJsonMap(key: string): Record<string, string> {
 export function BookReaderView({
   chapterId,
   headingQuery,
+  quizId,
   onSelectChapter,
   onJumpToLesson,
   onOpenLabChapter,
@@ -81,7 +83,7 @@ export function BookReaderView({
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
   const [masteredIds, setMasteredIds] = useState<Set<string>>(() => loadJsonSet(STORAGE_QUIZ_DONE));
   const [notes, setNotes] = useState<Record<string, string>>(() => loadJsonMap(STORAGE_QUIZ_NOTES));
-  const [activeTab, setActiveTab] = useState<'read' | 'quiz'>('read');
+  const [activeTab, setActiveTab] = useState<'read' | 'quiz'>(quizId ? 'quiz' : 'read');
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   // Load quizzes manifest once
@@ -99,7 +101,6 @@ export function BookReaderView({
     let cancelled = false;
     setLoading(true);
     setError(null);
-    setActiveTab('read');
 
     fetch(`./book-data/chapters/${chapterId}.json`)
       .then((res) => {
@@ -132,12 +133,14 @@ export function BookReaderView({
     const target = chapterData.headings.find((h) =>
       h.text.toLowerCase().includes(headingQuery.toLowerCase()),
     );
-    if (target) {
-      window.setTimeout(() => {
-        document.getElementById(target.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 80);
-    }
+    if (target) document.getElementById(target.id)?.scrollIntoView({ block: 'start' });
   }, [chapterData, loading, headingQuery, activeTab]);
+
+  useEffect(() => {
+    if (activeTab === 'quiz' && quizId && !loading) {
+      document.getElementById(quizId)?.scrollIntoView({ block: 'center' });
+    }
+  }, [activeTab, quizId, allQuizzes, loading]);
 
   const chapterIdx = BOOK_CHAPTERS_META.findIndex((c) => c.id === chapterId);
   const currentMeta = BOOK_CHAPTERS_META[chapterIdx] ?? BOOK_CHAPTERS_META[0];
@@ -150,9 +153,10 @@ export function BookReaderView({
   const chapterQuizzes = allQuizzes[chapterId] ?? [];
 
   const linkedLessons = useMemo(() => {
+    if (chapterId === 'chapter10') return [{ slug: 'evolution-multi-agent', step: 2 }];
     return Object.entries(LESSON_TO_BOOK_MAP)
       .filter(([, v]) => v.chapterId === chapterId)
-      .map(([slug, v]) => ({ slug, label: v.label }));
+      .map(([slug]) => ({ slug, step: 1 }));
   }, [chapterId]);
 
   const toggleReveal = (id: string) => {
@@ -318,11 +322,11 @@ export function BookReaderView({
                 </button>
               )}
 
-              {linkedLessons[0] && (
+              {onJumpToLesson && linkedLessons[0] && (
                 <button
                   type="button"
                   className="cs-jump-btn"
-                  onClick={() => onJumpToLesson(linkedLessons[0].slug)}
+                  onClick={() => onJumpToLesson(linkedLessons[0].slug, linkedLessons[0].step)}
                 >
                   <Sparkles size={12} />
                   <span>回交互精讲</span>
@@ -405,6 +409,8 @@ export function BookReaderView({
                 return (
                   <div
                     key={q.id}
+                    id={q.id}
+                    data-target={q.id === quizId}
                     className={`quiz-card ${isDone ? 'quiz-card--mastered' : ''}`}
                   >
                     <div className="quiz-card-head">

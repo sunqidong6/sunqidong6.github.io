@@ -1,16 +1,24 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { StageScene } from '../../types/lesson';
 import { IsoFlowSvg } from './IsoFlowSvg';
 import { SwimlaneSvg } from './SwimlaneSvg';
 import { TokenSlicesSvg } from './TokenSlicesSvg';
 import { TreeSvg } from './TreeSvg';
 
-export const STAGE_MIN_ZOOM = 0.7;
-export const STAGE_MAX_ZOOM = 1.8;
-const MAX_PAN = 260;
+export const STAGE_MIN_ZOOM = 1;
+export const STAGE_MAX_ZOOM = 4;
 
 function clamp(v: number, min: number, max: number) {
   return Math.max(min, Math.min(max, v));
+}
+
+function limitPan(el: HTMLElement, zoom: number, x: number, y: number) {
+  const { width, height } = el.getBoundingClientRect();
+  const view = el.querySelector('svg')!.viewBox.baseVal;
+  const scale = Math.min(width / view.width, height / view.height) * zoom;
+  const maxX = Math.max(0, (view.width * scale - width) / 2);
+  const maxY = Math.max(0, (view.height * scale - height) / 2);
+  return { x: clamp(x, -maxX, maxX), y: clamp(y, -maxY, maxY) };
 }
 
 function useReducedMotion(): boolean {
@@ -31,6 +39,7 @@ export interface StageCanvasProps {
   isPlaying: boolean;
   animKey: string;
   replayKey: number;
+  interactive: boolean;
   zoom: number;
   pan: { x: number; y: number };
   onZoomChange: (zoom: number) => void;
@@ -43,6 +52,7 @@ export function StageCanvas({
   isPlaying,
   animKey,
   replayKey,
+  interactive,
   zoom,
   pan,
   onZoomChange,
@@ -81,12 +91,26 @@ export function StageCanvas({
     }
   }, [isPlaying, reducedMotion, animKey, replayKey, scene.kind]);
 
+  // Keep the drawing within reach after a zoom button click or screen rotation.
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el || !interactive) return;
+    const update = () => {
+      const { x, y } = panRef.current;
+      const next = limitPan(el, zoom, x, y);
+      if (next.x !== x || next.y !== y) onPanChange(next);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [interactive, zoom, onPanChange]);
+
   // Smooth cursor-anchored zoom
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || !interactive) return;
     const onWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey && !e.metaKey && window.matchMedia('(max-width: 1199px)').matches) return;
       e.preventDefault();
       const currZoom = zoomRef.current;
       const currPan = panRef.current;
@@ -104,18 +128,15 @@ export function StageCanvas({
       const ratio = nextZoom / currZoom;
 
       onZoomChange(nextZoom);
-      onPanChange({
-        x: clamp(cx - (cx - currPan.x) * ratio, -MAX_PAN, MAX_PAN),
-        y: clamp(cy - (cy - currPan.y) * ratio, -MAX_PAN, MAX_PAN),
-      });
+      onPanChange(limitPan(el, nextZoom, cx - (cx - currPan.x) * ratio, cy - (cy - currPan.y) * ratio));
     };
 
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, [onZoomChange, onPanChange]);
+  }, [interactive, onZoomChange, onPanChange]);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || e.pointerType === 'touch') return;
+    if (!interactive || e.button !== 0 || dragRef.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
       pointerId: e.pointerId,
@@ -130,10 +151,10 @@ export function StageCanvas({
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
-    onPanChange({
-      x: clamp(drag.originX + (e.clientX - drag.startX), -MAX_PAN, MAX_PAN),
-      y: clamp(drag.originY + (e.clientY - drag.startY), -MAX_PAN, MAX_PAN),
-    });
+    onPanChange(limitPan(e.currentTarget, zoom,
+      drag.originX + e.clientX - drag.startX,
+      drag.originY + e.clientY - drag.startY,
+    ));
   };
 
   const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -146,7 +167,7 @@ export function StageCanvas({
     setDragging(false);
   };
 
-  const renderScene = () => {
+  const drawing = useMemo(() => {
     switch (scene.kind) {
       case 'iso-flow':
         return <IsoFlowSvg scene={scene} isPlaying={isPlaying} reducedMotion={reducedMotion} />;
@@ -157,7 +178,7 @@ export function StageCanvas({
       case 'tree':
         return <TreeSvg scene={scene} isPlaying={isPlaying} reducedMotion={reducedMotion} />;
     }
-  };
+  }, [scene, isPlaying, reducedMotion]);
 
   return (
     <div
@@ -173,8 +194,7 @@ export function StageCanvas({
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
-      onDoubleClick={onResetView}
-      title="Ctrl + 滚轮缩放，拖拽平移，双击重置视图"
+      onDoubleClick={interactive ? onResetView : undefined}
     >
       <div
         key={`${animKey}-${replayKey}`}
@@ -183,7 +203,7 @@ export function StageCanvas({
           transform: `translate3d(${pan.x.toFixed(1)}px, ${pan.y.toFixed(1)}px, 0) scale(${zoom.toFixed(3)})`,
         }}
       >
-        {renderScene()}
+        {drawing}
       </div>
     </div>
   );

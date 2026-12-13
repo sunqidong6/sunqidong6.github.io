@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { REAL_KV_BENCHMARKS } from '../data/bookManifest';
 
-interface ExperimentItem {
+export interface ExperimentItem {
   id: string;
   chapter: number;
   code: string;
@@ -36,6 +36,7 @@ interface FeaturedSource {
 
 interface LabViewProps {
   initialChapterFilter?: number;
+  target?: string;
   onOpenBookChapter: (chapterId: string) => void;
 }
 
@@ -91,10 +92,10 @@ function KvCachePlayground() {
     <div className="lab-card">
       <div className="lab-card-head">
         <div>
-          <span className="step-badge step-badge--MECHANISM">PLAYGROUND 01 · CH 2</span>
-          <h3 className="lab-card-title">KV Cache 前缀命中率与多轮账单模拟器</h3>
+          <span className="step-badge step-badge--MECHANISM">模拟数据 · 第 2 章</span>
+          <h3 className="lab-card-title">KV Cache 与多轮费用</h3>
           <p className="lab-card-sub">
-            亲手打开“头部时间戳”或“随机工具顺序”开关，观察多轮累计 Prefill 重算量与账单如何暴涨，并对照原书{' '}
+            这里假设稳定前缀全部复用，时间戳变化时全部重算，缓存输入按原价一折计费。下表单列原书{' '}
             <code className="inline-code">kimi-k2.6</code> 实测结果。
           </p>
         </div>
@@ -160,7 +161,7 @@ function KvCachePlayground() {
         <div className="lab-output-box">
           <div className="lab-kpi-mini-grid">
             <div className="kpi-chip">
-              <span className="kpi-label">累计缓存命中率</span>
+              <span className="kpi-label">缓存 Token 占比</span>
               <strong
                 className="kpi-value"
                 style={{ color: stats.hitRate >= 70 ? 'var(--kpi-good)' : 'var(--kpi-bad)' }}
@@ -207,7 +208,8 @@ function KvCachePlayground() {
               <thead>
                 <tr>
                   <th>对照组</th>
-                  <th>Cached</th>
+                  <th>缓存 / 输入 Token</th>
+                  <th>命中请求 / 轮次</th>
                   <th>总耗时</th>
                   <th>每轮 TTFT (s)</th>
                 </tr>
@@ -218,7 +220,8 @@ function KvCachePlayground() {
                     <td>
                       <strong>{b.label}</strong>
                     </td>
-                    <td>{b.cachedTokens}</td>
+                    <td>{b.cachedTokens}/{b.promptTokens} ({(100 * b.cachedTokens / b.promptTokens).toFixed(1)}%)</td>
+                    <td>{b.cacheHits}/{b.iterations}</td>
                     <td>{b.totalTimeSec}s</td>
                     <td>{b.ttftPerIteration.join(' / ')}</td>
                   </tr>
@@ -283,7 +286,7 @@ function RrfFusionPlayground() {
     <div className="lab-card">
       <div className="lab-card-head">
         <div>
-          <span className="step-badge step-badge--SOLUTION">PLAYGROUND 02 · CH 3</span>
+          <span className="step-badge step-badge--SOLUTION">模拟数据 · 第 3 章</span>
           <h3 className="lab-card-title">混合检索 RRF 倒数排名融合实验台</h3>
           <p className="lab-card-sub">
             调节 Dense（语义）与 BM25（词法）权重和平滑常数 <code className="inline-code">k</code>，实时观察纯向量搜索漏掉的精确错误码如何通过 RRF 翻盘升至前列。
@@ -393,7 +396,7 @@ function CutPointPlayground() {
     <div className="lab-card">
       <div className="lab-card-head">
         <div>
-          <span className="step-badge step-badge--PROBLEM">PLAYGROUND 03 · CH 2</span>
+          <span className="step-badge step-badge--PROBLEM">模拟数据 · 第 2 章</span>
           <h3 className="lab-card-title">上下文压缩：安全截断点（防拆散 Tool 配对）实验台</h3>
           <p className="lab-card-sub">
             拖动保留窗口滑块并切换“安全逆向回退”开关，观察硬截断落在 <code className="inline-code">tool</code> 结果上时为何会直接触发 API 400 报错。
@@ -492,7 +495,7 @@ function EvalSignificancePlayground() {
     <div className="lab-card">
       <div className="lab-card-head">
         <div>
-          <span className="step-badge step-badge--INSIGHT">PLAYGROUND 04 · CH 7</span>
+          <span className="step-badge step-badge--INSIGHT">模拟数据 · 第 7 章</span>
           <h3 className="lab-card-title">
             评估稳定性 <code className="inline-code">pass^k</code> 与统计显著性检验台
           </h3>
@@ -572,7 +575,14 @@ function EvalSignificancePlayground() {
 // ----------------------------------------------------------------------------
 // Main LabView Container
 // ----------------------------------------------------------------------------
-export function LabView({ initialChapterFilter = 0, onOpenBookChapter }: LabViewProps) {
+const simulators = [
+  { id: 'kv', name: 'KV Cache', Component: KvCachePlayground },
+  { id: 'rrf', name: 'RRF 融合', Component: RrfFusionPlayground },
+  { id: 'cut', name: '压缩截断点', Component: CutPointPlayground },
+  { id: 'eval', name: '评估显著性', Component: EvalSignificancePlayground },
+];
+
+export function LabView({ initialChapterFilter = 0, target, onOpenBookChapter }: LabViewProps) {
   const [subTab, setSubTab] = useState<'playgrounds' | 'catalog' | 'code'>(
     initialChapterFilter > 0 ? 'catalog' : 'playgrounds',
   );
@@ -585,11 +595,10 @@ export function LabView({ initialChapterFilter = 0, onOpenBookChapter }: LabView
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (initialChapterFilter > 0) {
-      setChapterFilter(initialChapterFilter);
-      setSubTab('catalog');
+    if (target && experiments.some(exp => exp.id === target)) {
+      document.getElementById(target)?.scrollIntoView({ block: 'center' });
     }
-  }, [initialChapterFilter]);
+  }, [target, experiments]);
 
   useEffect(() => {
     fetch('./book-data/experiments.json')
@@ -639,11 +648,21 @@ export function LabView({ initialChapterFilter = 0, onOpenBookChapter }: LabView
               </div>
               <h1 className="cheatsheet-h1">互动机制实验台 &amp; 原书配套实验档案</h1>
               <p className="cheatsheet-lead">
-                在浏览器里直接拨动 KV Cache、RRF 融合、截断点保护与 <code className="inline-code">pass^k</code> 参数观察真实变化，或检索原书全 10 章配套实验命令与核心 Python 源码。
+                在浏览器里直接拨动 KV Cache、RRF 融合、截断点保护与 <code className="inline-code">pass^k</code> 参数观察模拟结果，或检索原书全 10 章配套实验命令与核心 Python 源码。
               </p>
             </div>
           </div>
 
+          <nav className="lab-shortcuts" aria-label="模拟器直达">
+            {simulators.map(({ id, name }) => (
+              <button type="button" className="icon-btn" key={id} onClick={() => {
+                setSubTab('playgrounds');
+                requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }));
+              }}>
+                <Sliders size={14} /> {name}
+              </button>
+            ))}
+          </nav>
           <div className="mode-tabs" style={{ alignSelf: 'flex-start' }}>
             <button
               type="button"
@@ -651,7 +670,7 @@ export function LabView({ initialChapterFilter = 0, onOpenBookChapter }: LabView
               onClick={() => setSubTab('playgrounds')}
             >
               <Sliders size={13} />
-              <span>4 大互动参数沙箱</span>
+              <span>互动模拟器</span>
             </button>
             <button
               type="button"
@@ -659,7 +678,7 @@ export function LabView({ initialChapterFilter = 0, onOpenBookChapter }: LabView
               onClick={() => setSubTab('catalog')}
             >
               <FlaskConical size={13} />
-              <span>全书配套实验台账 ({experiments.length})</span>
+              <span>实验目录 ({experiments.length})</span>
             </button>
             <button
               type="button"
@@ -667,17 +686,16 @@ export function LabView({ initialChapterFilter = 0, onOpenBookChapter }: LabView
               onClick={() => setSubTab('code')}
             >
               <Code2 size={13} />
-              <span>核心实验真实源码 ({featuredCode.length})</span>
+              <span>实验源码 ({featuredCode.length})</span>
             </button>
           </div>
         </div>
 
         {subTab === 'playgrounds' && (
           <div className="lab-stack">
-            <KvCachePlayground />
-            <RrfFusionPlayground />
-            <CutPointPlayground />
-            <EvalSignificancePlayground />
+            {simulators.map(({ id, Component }) => (
+              <section id={id} key={id}><Component /></section>
+            ))}
           </div>
         )}
 
@@ -729,7 +747,7 @@ export function LabView({ initialChapterFilter = 0, onOpenBookChapter }: LabView
 
             <div className="lab-exp-grid">
               {filteredExperiments.map((exp) => (
-                <div key={exp.id} className="lab-exp-card">
+                <div key={exp.id} id={exp.id} data-target={exp.id === target} className="lab-exp-card">
                   <div className="cs-card-head">
                     <span className="step-badge step-badge--MECHANISM">
                       Ch {exp.chapter} · {exp.code}

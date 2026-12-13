@@ -708,3 +708,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.lab-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
+.lab-shortcuts button { background: var(--green); height: 38px; font-size: 14px; }
+.lab-real-table-wrap { overflow-x: auto; }
+.lab-exp-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); }
+.lab-control-box, .lab-output-box, .lab-exp-card, .lab-search-box input { min-width: 0; }
+.lab-card, .lab-exp-card, .quiz-card, .cheatsheet-container { overflow-wrap: anywhere; }
+.lab-card-sub, .lab-exp-desc, .quiz-question, .quiz-answer, .cs-section-sub,
+.cheatsheet-lead, .cs-card-list { font-size: 16px; }
+[data-target='true'] { outline: 3px solid var(--ch-blue); }
+@media (max-width: 1199px) {
+  .reader-main { height: auto; }
+  .cheatsheet-shell { overflow: visible; }
+  .reader-main [id], .lab-stack section, .cs-section { scroll-margin-top: 56px; }
+}
+@media (max-width: 779px) {
+  .cheatsheet-shell { padding: 14px 10px 48px; }
+  .cheatsheet-hero, .cs-section, .lab-card { padding: 12px; }
+  .reader-banner-actions { max-width: 100%; }
+  .lab-search-box { min-width: 0; flex-basis: 100%; }
+  .cheatsheet-hero .mode-tabs { order: initial; }
+}

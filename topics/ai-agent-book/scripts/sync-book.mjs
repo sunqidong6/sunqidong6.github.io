@@ -299,10 +299,10 @@ for (const item of KV_FILES) {
 // 6. Embed 5 real companion Python source files for in-browser code preview
 const FEATURED_SOURCES = [
   { id: 'ch1-context', chapter: 1, title: '实验 1-1 · 上下文消融 Agent', path: 'chapter1/context/agent.py' },
-  { id: 'ch2-kv', chapter: 2, title: '实验 2-2 · KV Cache 对照实验', path: 'chapter2/kv-cache/agent.py' },
-  { id: 'ch2-comp', chapter: 2, title: '实验 2-8 · 上下文压缩策略', path: 'chapter2/context-compression/compression_strategies.py' },
+  { id: 'ch2-kv', chapter: 2, title: '实验 2-3 · KV Cache 对照实验', path: 'chapter2/kv-cache/agent.py' },
+  { id: 'ch2-comp', chapter: 2, title: '实验 2-10 · 上下文压缩策略', path: 'chapter2/context-compression/compression_strategies.py' },
   { id: 'ch3-rrf', chapter: 3, title: '实验 3-6 · RRF 混合检索融合', path: 'chapter3/retrieval-pipeline/fusion.py' },
-  { id: 'ch4-disc', chapter: 4, title: '实验 4-6 · 主动工具发现引擎', path: 'chapter4/active-tool-discovery/discovery.py' },
+  { id: 'ch4-disc', chapter: 4, title: '实验 4-1 · 主动工具发现引擎', path: 'chapter4/active-tool-discovery/discovery.py' },
   { id: 'ch5-coding', chapter: 5, title: '实验 5-1 · Coding Agent 主循环', path: 'chapter5/coding-agent/agent.py' },
 ];
 
@@ -375,7 +375,7 @@ export const LESSON_TO_BOOK_MAP: Record<string, { chapterId: string; headingQuer
   'multimodal-async': { chapterId: 'chapter6', headingQuery: '异步与事件驱动', label: '原书第 6 章 · 异步与多模态扩展' },
   'agent-eval': { chapterId: 'chapter7', headingQuery: '评估指标', label: '原书第 7 章 · Agent 评估与显著性' },
   'post-training': { chapterId: 'chapter8', headingQuery: '四阶段全景', label: '原书第 8 章 · 模型后训练 SFT & RL' },
-  'evolution-multi-agent': { chapterId: 'chapter10', headingQuery: '多 Agent', label: '原书第 9–10 章 · 持续进化与多 Agent' },
+  'evolution-multi-agent': { chapterId: 'chapter9', headingQuery: '持续进化的四种方法', label: '原书第 9 章 · 持续进化' },
 };
 `;
 

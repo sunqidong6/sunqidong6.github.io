@@ -1,12 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
   BookMarked,
   Check,
   CheckSquare,
-  ChevronDown,
   ChevronRight,
   Code2,
   Copy,
@@ -17,7 +14,7 @@ import {
   Square,
 } from 'lucide-react';
 import { stepKey } from '../utils/useProgress';
-import { LESSON_TO_BOOK_MAP } from '../data/bookManifest';
+import { bookForStep } from '../data/bookLinks';
 import type { Lesson, LessonStep, StepBadge } from '../types/lesson';
 import { renderRichText } from '../utils/richText';
 
@@ -35,13 +32,7 @@ interface InspectorPanelProps {
   step: LessonStep;
   stepIndex: number;
   totalSteps: number;
-  nextLesson?: Lesson;
-  canPrev: boolean;
-  canNext: boolean;
   onSelectStep: (idx: number) => void;
-  onPrevStep: () => void;
-  onNextStep: () => void;
-  onGoNextLesson: () => void;
   onOpenOriginalBook: (chapterId: string, headingQuery?: string) => void;
   onOpenLab: (chapterNum?: number) => void;
 }
@@ -52,24 +43,11 @@ export function InspectorPanel({
   step,
   stepIndex,
   totalSteps,
-  nextLesson,
-  canPrev,
-  canNext,
   onSelectStep,
-  onPrevStep,
-  onNextStep,
-  onGoNextLesson,
   onOpenOriginalBook,
   onOpenLab,
 }: InspectorPanelProps) {
-  const [sourceOpen, setSourceOpen] = useState(false);
-  const [objectivesOpen, setObjectivesOpen] = useState(true);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    setSourceOpen(false);
-    setCopied(false);
-  }, [lesson.slug, stepIndex]);
 
   const handleCopy = async () => {
     if (!step.sourceDrawer) return;
@@ -122,8 +100,6 @@ export function InspectorPanel({
 
       {/* Scrollable Explanation Body */}
       <div className="inspector-scroll">
-        <h2 className="inspector-title">{step.title}</h2>
-
         <div className="inspector-prose">
           {step.paragraphs.map((p, idx) => (
             <p key={idx}>{renderRichText(p)}</p>
@@ -147,10 +123,20 @@ export function InspectorPanel({
           </div>
         )}
 
-        {/* State Diff Box */}
+        <details className="diff-box">
+          <summary>查看本步指标</summary>
+          <div className="kpi-strip">
+            {step.kpis.map(kpi => (
+              <div className="kpi-chip" key={kpi.label}>
+                <span className="kpi-label">{kpi.label}</span>
+                <strong className="kpi-value">{kpi.value}</strong>
+              </div>
+            ))}
+          </div>
+        </details>
         {step.diffs && step.diffs.length > 0 && (
-          <div className="diff-box">
-            <span className="diff-kicker">STATE DIFF · 本步变化</span>
+          <details className="diff-box">
+            <summary>本步变化</summary>
             <div className="diff-list">
               {step.diffs.map((d, idx) => (
                 <div key={idx} className="diff-row">
@@ -161,54 +147,46 @@ export function InspectorPanel({
                 </div>
               ))}
             </div>
-          </div>
+          </details>
         )}
 
         {/* Collapsible Source / Experiment Code Drawer */}
         {step.sourceDrawer && (
-          <div className="source-drawer">
-            <button
-              type="button"
-              className="source-drawer-trigger"
-              onClick={() => setSourceOpen((o) => !o)}
-              aria-expanded={sourceOpen}
-            >
+          <details className="source-drawer">
+            <summary className="source-drawer-trigger">
               <span className="source-drawer-title">
                 <Code2 size={14} />
                 <span>源码 / 实验摘录 · {step.sourceDrawer.title}</span>
               </span>
-              {sourceOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-            </button>
-
-            {sourceOpen && (
-              <div className="source-drawer-body">
-                <div className="source-drawer-bar">
-                  <span>{step.sourceDrawer.filePath}</span>
-                  <div className="source-drawer-actions">
-                    <button type="button" className="source-action-btn" onClick={handleCopy}>
-                      {copied ? <Check size={11} /> : <Copy size={11} />}
-                      <span>{copied ? '已复制' : '复制'}</span>
-                    </button>
-                    <a
-                      className="source-action-btn"
-                      href={step.sourceDrawer.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <span>GitHub</span>
-                      <ExternalLink size={10} />
-                    </a>
-                  </div>
+              <ChevronRight size={14} />
+            </summary>
+            <div className="source-drawer-body">
+              <div className="source-drawer-bar">
+                <span>{step.sourceDrawer.filePath}</span>
+                <div className="source-drawer-actions">
+                  <button type="button" className="source-action-btn" onClick={handleCopy}>
+                    {copied ? <Check size={11} /> : <Copy size={11} />}
+                    <span>{copied ? '已复制' : '复制'}</span>
+                  </button>
+                  <a
+                    className="source-action-btn"
+                    href={step.sourceDrawer.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <span>GitHub</span>
+                    <ExternalLink size={10} />
+                  </a>
                 </div>
-                <pre className="source-code-pre">
-                  <code>{step.sourceDrawer.code}</code>
-                </pre>
-                {step.sourceDrawer.caption && (
-                  <div className="source-caption">{step.sourceDrawer.caption}</div>
-                )}
               </div>
-            )}
-          </div>
+              <pre className="source-code-pre">
+                <code>{step.sourceDrawer.code}</code>
+              </pre>
+              {step.sourceDrawer.caption && (
+                <div className="source-caption">{step.sourceDrawer.caption}</div>
+              )}
+            </div>
+          </details>
         )}
 
         {/* End-of-lesson Recap Decision Table */}
@@ -239,7 +217,7 @@ export function InspectorPanel({
 
         {/* Learning Objectives Checklist */}
         {(() => {
-          const bookMap = LESSON_TO_BOOK_MAP[lesson.slug];
+          const bookMap = bookForStep(lesson.slug, step.stepNumber);
           const chNumMatch = bookMap?.chapterId.match(/chapter(\d+)/);
           const chNum = chNumMatch ? parseInt(chNumMatch[1], 10) : 0;
           return (
@@ -266,90 +244,38 @@ export function InspectorPanel({
           );
         })()}
 
-        <div className="objectives-box">
-          <button
-            type="button"
-            className="objectives-toggle"
-            onClick={() => setObjectivesOpen((o) => !o)}
-            aria-expanded={objectivesOpen}
-          >
+        <details className="objectives-box" open>
+          <summary className="objectives-toggle">
             <span>
               本课收获 · YOU&apos;LL LEARN ({completedObjCount}/{lesson.objectives.length})
             </span>
-            {objectivesOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-          </button>
-          {objectivesOpen && (
-            <div className="objectives-list">
-              {lesson.objectives.map((obj) => {
-                const done = mastered.has(stepKey(lesson.slug, obj.completedAtStep));
-                return (
-                  <div
-                    key={obj.id}
-                    className={`objective-row ${done ? 'objective-row--done' : ''}`}
-                  >
-                    <span className="objective-check" aria-hidden="true">
-                      {done ? <CheckSquare size={14} /> : <Square size={14} />}
-                    </span>
-                    <span>{renderRichText(obj.text)}</span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Footer Nav & Shortcuts */}
-      <div className="inspector-footer">
-        <div className="inspector-nav-row">
-          <button
-            type="button"
-            className="nav-action-btn"
-            onClick={onPrevStep}
-            disabled={!canPrev}
-          >
-            <ArrowLeft size={14} />
-            <span>上一步</span>
-          </button>
-          {canNext ? (
-            <button
-              type="button"
-              className="nav-action-btn nav-action-btn--primary"
-              onClick={onNextStep}
-            >
-              <span>下一步</span>
-              <ArrowRight size={14} />
-            </button>
-          ) : nextLesson ? (
-            <button
-              type="button"
-              className="nav-action-btn nav-action-btn--primary"
-              onClick={onGoNextLesson}
-            >
-              <span>下一课</span>
-              <ArrowRight size={14} />
-            </button>
-          ) : (
-            <button type="button" className="nav-action-btn" disabled>
-              <span>已到最后一课</span>
-            </button>
-          )}
-        </div>
-
-        <div className="shortcut-hints">
-          <span>
-            <kbd className="kbd">←</kbd> <kbd className="kbd">→</kbd> 切步
-          </span>
-          <span>
-            <kbd className="kbd">Space</kbd> 播放
-          </span>
-          <span>
-            <kbd className="kbd">R</kbd> 重放
-          </span>
-          <span>
-            <kbd className="kbd">⌘K</kbd> 搜索
-          </span>
-        </div>
+            <ChevronRight size={14} />
+          </summary>
+          <div className="objectives-list">
+            <p className="objective-help">
+              点击底栏「标记掌握」会保存当前步，并勾选步号对应的收获。
+              {!lesson.objectives.some(o => o.completedAtStep === step.stepNumber) &&
+                `第 ${step.stepNumber} 步没有对应收获，计数保持不变。`}
+            </p>
+            {lesson.objectives.map((obj) => {
+              const done = mastered.has(stepKey(lesson.slug, obj.completedAtStep));
+              return (
+                <div
+                  key={obj.id}
+                  className={`objective-row ${done ? 'objective-row--done' : ''}`}
+                >
+                  <span className="objective-check" aria-hidden="true">
+                    {done ? <CheckSquare size={14} /> : <Square size={14} />}
+                  </span>
+                  <button type="button" className="objective-step" onClick={() => onSelectStep(obj.completedAtStep - 1)}>
+                    第 {obj.completedAtStep} 步
+                  </button>
+                  <span>{renderRichText(obj.text)}</span>
+                </div>
+              );
+            })}
+          </div>
+        </details>
       </div>
     </aside>
   );

@@ -600,5 +600,5 @@ export const LESSON_TO_BOOK_MAP: Record<string, { chapterId: string; headingQuer
   'multimodal-async': { chapterId: 'chapter6', headingQuery: '异步与事件驱动', label: '原书第 6 章 · 异步与多模态扩展' },
   'agent-eval': { chapterId: 'chapter7', headingQuery: '评估指标', label: '原书第 7 章 · Agent 评估与显著性' },
   'post-training': { chapterId: 'chapter8', headingQuery: '四阶段全景', label: '原书第 8 章 · 模型后训练 SFT & RL' },
-  'evolution-multi-agent': { chapterId: 'chapter10', headingQuery: '多 Agent', label: '原书第 9–10 章 · 持续进化与多 Agent' },
+  'evolution-multi-agent': { chapterId: 'chapter9', headingQuery: '持续进化的四种方法', label: '原书第 9 章 · 持续进化' },
 };

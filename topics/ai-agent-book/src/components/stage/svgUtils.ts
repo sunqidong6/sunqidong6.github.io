@@ -94,10 +94,8 @@ export function measureTextWidth(text: string, fontSize: number): number {
       units += 1.03;
     } else if (ch >= 'A' && ch <= 'Z') {
       units += 0.65;
-    } else if (ch === ' ' || ch === '.' || ch === ':' || ch === '/' || ch === '-') {
-      units += 0.37;
     } else {
-      units += 0.59;
+      units += 0.61;
     }
   }
   return units * fontSize;

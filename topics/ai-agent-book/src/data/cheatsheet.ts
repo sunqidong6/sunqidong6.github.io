@@ -47,7 +47,7 @@ export const CHEATSHEET_SECTIONS: CheatsheetSection[] = [
     id: 'kv-cache-rules',
     index: 'SECTION 02 · 上下文与缓存',
     title: 'KV Cache 铁律与上下文压缩红线',
-    subtitle: '“左静右动，仅追加写”——保住 90%+ 缓存命中率，同时抵御长任务 Context Rot',
+    subtitle: '实验 2-3 中，稳定前缀与重排工具的缓存 Token 占比分别为 10.1% 和 3.4%',
     color: 'blue',
     links: [
       { label: 'KV Cache 演示', lessonSlug: 'kv-cache-loop', stepNumber: 3 },
@@ -62,7 +62,7 @@ export const CHEATSHEET_SECTIONS: CheatsheetSection[] = [
           '绝不在 `System Prompt` 头部放秒级实时时间戳或随机 Request ID',
           '保持 `tools[]` 列表与 JSON 字段顺序确定不变',
           '禁止原地修改历史消息；状态提醒以尾部 Delta 追加',
-          '持续观测响应中的 `usage.cached_tokens` 命中比例',
+          '分别记录请求命中次数与缓存 Token 占输入 Token 的比例',
         ],
         link: { label: '查看缓存失效对比', lessonSlug: 'kv-cache-loop', stepNumber: 3 },
       },

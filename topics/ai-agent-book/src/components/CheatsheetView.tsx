@@ -1,17 +1,36 @@
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, BookOpen } from 'lucide-react';
 import type { CheatsheetSection } from '../types/lesson';
 import { renderRichText } from '../utils/richText';
-import { IsoFlowSvg } from './stage/IsoFlowSvg';
-import { SwimlaneSvg } from './stage/SwimlaneSvg';
-import { TokenSlicesSvg } from './stage/TokenSlicesSvg';
-import { TreeSvg } from './stage/TreeSvg';
+import { Diagram } from './StagePanel';
 
 interface CheatsheetViewProps {
   sections: CheatsheetSection[];
+  query?: string;
+  target?: string;
+  onQueryChange: (query: string) => void;
   onJumpToLesson: (slug: string, stepNumber?: number) => void;
 }
 
-export function CheatsheetView({ sections, onJumpToLesson }: CheatsheetViewProps) {
+export function sectionText(sec: CheatsheetSection) {
+  return [
+    sec.index, sec.title, sec.subtitle, sec.scene?.title,
+    ...(sec.cards ?? []).flatMap(card => [card.title, card.badge, ...card.points, card.link?.label]),
+    ...(sec.table?.headers ?? []), ...(sec.table?.rows.flat() ?? []),
+    ...(sec.links ?? []).map(link => link.label),
+  ].join(' ').replace(/[*`]/g, '').toLowerCase();
+}
+
+export function CheatsheetView({
+  sections, query = '', target, onQueryChange, onJumpToLesson,
+}: CheatsheetViewProps) {
+  const [playing, setPlaying] = useState(true);
+  const [replayKey, setReplayKey] = useState(0);
+  const matches = sections.filter(sec => sectionText(sec).includes(query.trim().toLowerCase()));
+  useEffect(() => {
+    if (target) document.getElementById('cs-' + target)?.scrollIntoView({ block: 'start' });
+  }, [target, query]);
+
   const scrollToSection = (id: string) => {
     document.getElementById(`cs-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -40,8 +59,17 @@ export function CheatsheetView({ sections, onJumpToLesson }: CheatsheetViewProps
             </button>
           </div>
 
+          <form className="lab-search-row" onSubmit={event => {
+            event.preventDefault();
+            onQueryChange(String(new FormData(event.currentTarget).get('q')).trim());
+          }}>
+            <input className="lab-search-box" key={query} name="q" aria-label="检索速查表正文" defaultValue={query} placeholder="检索速查表正文" />
+            <button type="submit" className="icon-btn">检索</button>
+            {query && <button type="button" className="icon-btn" onClick={() => onQueryChange('')}>清空</button>}
+          </form>
+          {query && <span>“{query}” 匹配 {matches.length} 个章节</span>}
           <div className="cheatsheet-anchors">
-            {sections.map((sec) => (
+            {matches.map((sec) => (
               <button
                 key={sec.id}
                 type="button"
@@ -54,7 +82,7 @@ export function CheatsheetView({ sections, onJumpToLesson }: CheatsheetViewProps
           </div>
         </div>
 
-        {sections.map((sec) => (
+        {matches.map((sec) => (
           <section key={sec.id} id={`cs-${sec.id}`} className="cs-section">
             <div className="cs-section-head">
               <div>
@@ -80,12 +108,17 @@ export function CheatsheetView({ sections, onJumpToLesson }: CheatsheetViewProps
             </div>
 
             {sec.scene && (
-              <div className="cs-stage-frame">
-                {sec.scene.kind === 'iso-flow' && <IsoFlowSvg scene={sec.scene} isPlaying />}
-                {sec.scene.kind === 'token-slices' && <TokenSlicesSvg scene={sec.scene} isPlaying />}
-                {sec.scene.kind === 'swimlane' && <SwimlaneSvg scene={sec.scene} isPlaying />}
-                {sec.scene.kind === 'tree' && <TreeSvg scene={sec.scene} isPlaying />}
-              </div>
+              <Diagram
+                scene={sec.scene}
+                animKey={sec.id}
+                isPlaying={playing}
+                replayKey={replayKey}
+                onTogglePlay={() => setPlaying(v => !v)}
+                onReplay={() => {
+                  setPlaying(true);
+                  setReplayKey(k => k + 1);
+                }}
+              />
             )}
 
             {sec.cards && sec.cards.length > 0 && (

@@ -110,3 +110,9 @@
   color: var(--muted);
   font-size: 12.5px;
 }
+
+.search-input { min-width: 0; font-size: 16px; }
+.search-hit { overflow-wrap: anywhere; flex-shrink: 0; }
+.search-hit-title { font-size: 15px; }
+.search-hit-sub { font-size: 13px; }
+.search-results { overscroll-behavior: contain; }

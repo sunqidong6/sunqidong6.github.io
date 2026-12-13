@@ -76,7 +76,7 @@ export function SwimlaneSvg({ scene, isPlaying, reducedMotion }: SwimlaneSvgProp
               x={bx + bw / 2}
               y={topY - 10}
               textAnchor="middle"
-              fontSize={9.8}
+              fontSize={16.5}
               fontWeight={800}
               fill="var(--ink-2)"
             >
@@ -103,7 +103,7 @@ export function SwimlaneSvg({ scene, isPlaying, reducedMotion }: SwimlaneSvgProp
               x={tx}
               y={bottomY + 18}
               textAnchor="middle"
-              fontSize={9.6}
+              fontSize={16.5}
               fontWeight={700}
               fill="var(--muted)"
             >
@@ -133,15 +133,15 @@ export function SwimlaneSvg({ scene, isPlaying, reducedMotion }: SwimlaneSvgProp
             <text
               x={30}
               y={lane.sublabel ? y + laneH / 2 - 2 : y + laneH / 2 + 4}
-              fontSize={11.2}
+              fontSize={16.5}
               fontWeight={800}
               fill="var(--ink)"
             >
-              {truncateText(lane.label, leftW - 34, 11.2)}
+              {truncateText(lane.label, leftW - 34, 16.5)}
             </text>
             {lane.sublabel && (
-              <text x={30} y={y + laneH / 2 + 13} fontSize={9.2} fill="var(--muted)">
-                {truncateText(lane.sublabel, leftW - 34, 9.2)}
+              <text x={30} y={y + laneH / 2 + 18} fontSize={16.5} fill="var(--muted)">
+                {truncateText(lane.sublabel, leftW - 34, 16.5)}
               </text>
             )}
             <rect
@@ -213,34 +213,34 @@ export function SwimlaneSvg({ scene, isPlaying, reducedMotion }: SwimlaneSvgProp
               x={bx + bw / 2}
               y={bar.sublabel && bh >= 36 ? by + bh / 2 - 2 : by + bh / 2 + 3.5}
               textAnchor="middle"
-              fontSize={10.4}
+              fontSize={16.5}
               fontWeight={800}
               fill="var(--ink)"
             >
-              {truncateText(bar.label, bw - 14, 10.4)}
+              {truncateText(bar.label, bw - 14, 16.5)}
             </text>
             {bar.sublabel && bh >= 36 && (
               <text
                 x={bx + bw / 2}
-                y={by + bh / 2 + 12}
+                y={by + bh / 2 + 17}
                 textAnchor="middle"
-                fontSize={8.8}
+                fontSize={16.5}
                 fill="var(--ink-2)"
               >
-                {truncateText(bar.sublabel, bw - 14, 8.8)}
+                {truncateText(bar.sublabel, bw - 14, 16.5)}
               </text>
             )}
             {bar.orderBadge && (
               <g transform={`translate(${bx - 6}, ${by - 8})`}>
                 <rect
                   width={22}
-                  height={16}
+                  height={22}
                   rx={8}
                   fill="var(--sheet)"
                   stroke="var(--edge)"
                   strokeWidth={1.2}
                 />
-                <text x={11} y={11.2} textAnchor="middle" fontSize={8.8} fontWeight={800} fill="var(--ink)">
+                <text x={11} y={16} textAnchor="middle" fontSize={16.5} fontWeight={800} fill="var(--ink)">
                   {bar.orderBadge}
                 </text>
               </g>
@@ -273,7 +273,7 @@ export function SwimlaneSvg({ scene, isPlaying, reducedMotion }: SwimlaneSvgProp
                 x={midX}
                 y={(y1 + y2) / 2 - 4}
                 textAnchor="middle"
-                fontSize={9}
+                fontSize={16.5}
                 fontWeight={800}
                 fill="var(--ink)"
               >
@@ -304,7 +304,7 @@ export function SwimlaneSvg({ scene, isPlaying, reducedMotion }: SwimlaneSvgProp
               x={ex - 42}
               y={cy - 26}
               width={84}
-              height={16}
+              height={22}
               rx={8}
               fill="var(--stage-frosted)"
               stroke={stroke}
@@ -312,20 +312,20 @@ export function SwimlaneSvg({ scene, isPlaying, reducedMotion }: SwimlaneSvgProp
             />
             <text
               x={ex}
-              y={cy - 15}
+              y={cy - 10}
               textAnchor="middle"
-              fontSize={8.8}
+              fontSize={16.5}
               fontWeight={800}
               fill="var(--ink)"
             >
-              {truncateText(ev.label, 76, 8.8)}
+              {truncateText(ev.label, 76, 16.5)}
             </text>
           </g>
         );
       })}
 
       {/* 7. Sweeping Playhead */}
-      {!reducedMotion && (
+      {!reducedMotion && scene.ticks.length > 0 && (
         <line
           x1={chartX}
           y1={topY - 6}

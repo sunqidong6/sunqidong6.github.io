@@ -26,23 +26,28 @@ interface NodeMetrics {
   hasIcon: boolean;
 }
 
-function measureNode(node: IsoNode): NodeMetrics {
+function measureNode(node: IsoNode, nodes: IsoNode[]): NodeMetrics {
   const size = node.size ?? 'md';
-  const hasIcon = Boolean(node.icon);
+  // Reserve space for arrowheads between neighbours in the same row.
+  const maxWidth = Math.min(2 * Math.min(node.x + 6, 1006 - node.x), ...nodes
+    .filter(n => n !== node && Math.abs(n.y - node.y) < 88)
+    .map(n => Math.abs(n.x - node.x) - 36));
+  const hasIcon = Boolean(node.icon) && maxWidth >= 168;
   const iconPad = hasIcon ? 28 : 0;
 
   const spec =
     size === 'sm'
-      ? { minW: 118, maxW: 178, minH: 50, depth: 6, rx: 9, titleFs: 11.4, subFs: 9.4 }
+      ? { minW: 118, maxW: 178, minH: 50, depth: 6, rx: 9, titleFs: 18, subFs: 16.5 }
       : size === 'lg'
-        ? { minW: 174, maxW: 242, minH: 74, depth: 9, rx: 12, titleFs: 12.8, subFs: 10.1 }
+        ? { minW: 174, maxW: 242, minH: 74, depth: 9, rx: 12, titleFs: 18, subFs: 16.5 }
         : size === 'platform'
-          ? { minW: 210, maxW: 290, minH: 80, depth: 10, rx: 13, titleFs: 13.2, subFs: 10.3 }
-          : { minW: 148, maxW: 226, minH: 64, depth: 8, rx: 11, titleFs: 12, subFs: 9.6 };
+          ? { minW: 210, maxW: 290, minH: 80, depth: 10, rx: 13, titleFs: 18, subFs: 16.5 }
+          : { minW: 148, maxW: 226, minH: 64, depth: 8, rx: 11, titleFs: 18, subFs: 16.5 };
 
   const titleWidth = measureTextWidth(node.label, spec.titleFs) + 28 + iconPad;
   const subWidth = node.sublabel ? measureTextWidth(node.sublabel, spec.subFs) + 26 + iconPad : 0;
-  const w = Math.round(Math.max(spec.minW, Math.min(spec.maxW, Math.max(titleWidth, subWidth))));
+  const desiredWidth = Math.max(spec.minW, Math.min(spec.maxW, Math.max(titleWidth, subWidth)));
+  const w = Math.round(Math.min(Math.max(112, maxWidth), desiredWidth));
   const availW = w - 22 - iconPad;
 
   const labelLines = wrapTextLines(node.label, availW, spec.titleFs, 2);
@@ -50,7 +55,7 @@ function measureNode(node: IsoNode): NodeMetrics {
   const contentH =
     labelLines.length * (spec.titleFs + 3.5) +
     (subLines.length > 0 ? 4 + subLines.length * (spec.subFs + 2.5) : 0) +
-    18;
+    (node.badge ? 30 : 20);
 
   return {
     w,
@@ -90,7 +95,7 @@ function buildEdgePath(
   toBox: NodeMetrics,
   edge: IsoEdge,
   isBidirectional: boolean,
-): { d: string; midX: number; midY: number; length: number } {
+) {
   const via = edge.via ?? [];
   const firstTarget = via.length > 0 ? via[0] : [toNode.x, toNode.y];
   const lastOrigin = via.length > 0 ? via[via.length - 1] : [fromNode.x, fromNode.y];
@@ -99,7 +104,7 @@ function buildEdgePath(
     fromNode.x,
     fromNode.y,
     fromBox.w / 2,
-    fromBox.h / 2,
+    fromBox.h / 2 + (firstTarget[1] > fromNode.y ? fromBox.depth : 0),
     firstTarget[0],
     firstTarget[1],
     3,
@@ -108,7 +113,7 @@ function buildEdgePath(
     toNode.x,
     toNode.y,
     toBox.w / 2,
-    toBox.h / 2,
+    toBox.h / 2 + (lastOrigin[1] > toNode.y ? toBox.depth : 0),
     lastOrigin[0],
     lastOrigin[1],
     7,
@@ -152,7 +157,7 @@ function buildEdgePath(
       }
       half -= segLens[i];
     }
-    return { d, midX, midY, length: Math.max(40, totalLen) };
+    return { d, midX, midY, ex, ey, length: Math.max(40, totalLen) };
   }
 
   const dx = ex - sx;
@@ -167,6 +172,7 @@ function buildEdgePath(
     const topY = Math.max(18, y1 - 44);
     return {
       d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + 24).toFixed(1)} ${topY.toFixed(1)}, ${(x2 - 24).toFixed(1)} ${topY.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`,
+      ex: x2, ey: y2,
       midX: fromNode.x,
       midY: topY + 6,
       length: 120,
@@ -188,6 +194,7 @@ function buildEdgePath(
     const cy = (csy + cey) / 2 + ny * bend;
     return {
       d: `M ${csx.toFixed(1)} ${csy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${cex.toFixed(1)} ${cey.toFixed(1)}`,
+      ex: cex, ey: cey,
       midX: 0.25 * csx + 0.5 * cx + 0.25 * cex,
       midY: 0.25 * csy + 0.5 * cy + 0.25 * cey,
       length: Math.max(40, dist * 1.1),
@@ -196,10 +203,41 @@ function buildEdgePath(
 
   return {
     d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+    ex, ey,
     midX: (sx + ex) / 2,
     midY: (sy + ey) / 2,
     length: Math.max(40, dist),
   };
+}
+
+interface Box { x: number; y: number; w: number; h: number }
+
+function calloutBox(x: number, y: number, text: string): Box {
+  const w = Math.min(964, measureTextWidth(text, 16.5) + 28);
+  return { x: Math.max(12, Math.min(988 - w, x - w / 2)), y, w, h: 30 };
+}
+
+function labelPosition(midX: number, midY: number, dx: number, dy: number, w: number, occupied: Box[]) {
+  const h = 28;
+  const angle = Math.atan2(dy, dx);
+  const tx = Math.cos(angle);
+  const ty = Math.sin(angle);
+  // Try both normals, then move along the edge. Prefer the nearest unobstructed position.
+  for (let radius = 0; radius < 560; radius += 6) {
+    for (let shift = 0; shift <= radius; shift += 6) {
+      for (const side of [-1, 1]) {
+        for (const offset of shift ? [shift, -shift] : [0]) {
+          const distance = side * (20 + radius - shift);
+          const x = midX + tx * offset - ty * distance - w / 2;
+          const y = midY + ty * offset + tx * distance - h / 2;
+          if (x < 5 || y < 5 || x + w > 995 || y + h > 555) continue;
+          if (!occupied.some(b => x < b.x + b.w + 5 && b.x < x + w + 5 &&
+            y < b.y + b.h + 5 && b.y < y + h + 5)) return { x, y, w, h };
+        }
+      }
+    }
+  }
+  return { x: midX - w / 2, y: midY - h / 2, w, h };
 }
 
 function renderGlyph(icon: IsoNode['icon'], x: number, y: number, stroke: string): ReactNode {
@@ -374,7 +412,7 @@ function renderMiniChart(chart: IsoMiniChart) {
         stroke="var(--edge)"
         strokeWidth={1.3}
       />
-      <text x={x0 + 10} y={y0 + 16} fontSize={9.6} fontWeight={800} fill="var(--ink)">
+      <text x={x0 + 10} y={y0 + 16} fontSize={16.5} fontWeight={800} fill="var(--ink)">
         {chart.title}
       </text>
       <line
@@ -409,7 +447,7 @@ function renderMiniChart(chart: IsoMiniChart) {
         <text
           x={Math.min(x0 + cw - 8, mapped[chart.highlightIndex][0] + 6)}
           y={mapped[chart.highlightIndex][1] - 6}
-          fontSize={8.8}
+          fontSize={16.5}
           fontWeight={800}
           fill="var(--rust)"
           textAnchor={mapped[chart.highlightIndex][0] > x0 + cw - 70 ? 'end' : 'start'}
@@ -417,10 +455,10 @@ function renderMiniChart(chart: IsoMiniChart) {
           {chart.highlightLabel}
         </text>
       )}
-      <text x={x0 + px + pw} y={y0 + ch - 7} fontSize={8.4} fill="var(--muted)" textAnchor="end">
+      <text x={x0 + px + pw} y={y0 + ch - 7} fontSize={16.5} fill="var(--muted)" textAnchor="end">
         {chart.xLabel}
       </text>
-      <text x={x0 + 8} y={y0 + py + 4} fontSize={8.4} fill="var(--muted)">
+      <text x={x0 + 8} y={y0 + py + 4} fontSize={16.5} fill="var(--muted)">
         {chart.yLabel}
       </text>
     </g>
@@ -434,7 +472,7 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
   const boxMap = new Map<string, NodeMetrics>();
   for (const node of scene.nodes) {
     nodeMap.set(node.id, node);
-    boxMap.set(node.id, measureNode(node));
+    boxMap.set(node.id, measureNode(node, scene.nodes));
   }
 
   const edgeKeys = new Set(scene.edges.map((e) => `${e.from}->${e.to}`));
@@ -453,41 +491,34 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
           : edge.packetColor
             ? ACCENT_STROKE[edge.packetColor]
             : 'var(--edge)';
-      return { edge, idx, geom, stroke };
+      return { edge, idx, geom, stroke, dx: toNode.x - fromNode.x, dy: toNode.y - fromNode.y };
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);
 
-  // Label collision avoidance
-  const labelPills = resolvedEdges
-    .filter((r) => Boolean(r.edge.label))
-    .map((r) => {
-      const text = wrapTextLines(r.edge.label!, 150, 9.6, 1)[0];
-      const w = Math.max(42, measureTextWidth(text, 9.6) + 14);
-      const x = Math.max(10, Math.min(990 - w, r.geom.midX - w / 2));
-      const y = Math.max(10, Math.min(532, r.geom.midY - 9.5));
-      return { idx: r.idx, text, w, h: 19, x, y, stroke: r.stroke, dimmed: r.edge.status === 'dimmed' };
-    });
-
-  for (let pass = 0; pass < 3; pass++) {
-    for (let i = 0; i < labelPills.length; i++) {
-      for (let j = i + 1; j < labelPills.length; j++) {
-        const a = labelPills[i];
-        const b = labelPills[j];
-        const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
-        const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-        if (ox > -2 && oy > -2) {
-          const push = (oy + 5) / 2;
-          if (a.y <= b.y) {
-            a.y = Math.max(8, a.y - push);
-            b.y = Math.min(532, b.y + push);
-          } else {
-            a.y = Math.min(532, a.y + push);
-            b.y = Math.max(8, b.y - push);
-          }
-        }
-      }
-    }
+  const occupied: Box[] = scene.nodes.map(node => {
+    const box = boxMap.get(node.id)!;
+    const above = node.meter ? (node.badge ? 50 : 32) : node.badge ? 18 : 6;
+    return {
+      x: node.x - box.w / 2 - 6, y: node.y - box.h / 2 - above,
+      w: box.w + 12, h: above + box.h + box.depth + 6,
+    };
+  });
+  for (const { geom } of resolvedEdges) {
+    occupied.push({ x: geom.ex - 16, y: geom.ey - 16, w: 32, h: 32 });
   }
+  for (const zone of scene.zones ?? []) {
+    occupied.push({ x: zone.x + 12, y: zone.y - 14, w: measureTextWidth(zone.label, 16.5) + 28, h: 28 });
+  }
+  for (const note of scene.callouts ?? []) occupied.push(calloutBox(note.x, note.y, note.text));
+  if (scene.miniChart) occupied.push({ x: 752, y: 420, w: 228, h: 122 });
+
+  const labelPills = resolvedEdges.flatMap(({ edge, idx, geom, stroke, dx, dy }) => {
+    if (!edge.label) return [];
+    const w = measureTextWidth(edge.label, 16.5) + 20;
+    const box = labelPosition(geom.midX, geom.midY, dx, dy, w, occupied);
+    occupied.push(box);
+    return [{ ...box, idx, text: edge.label, stroke }];
+  });
 
   return (
     <svg
@@ -534,7 +565,7 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
       {scene.zones?.map((zone, idx) => {
         const tone = zone.tone ?? 'neutral';
         const stroke = tone === 'neutral' ? 'var(--edge)' : ACCENT_STROKE[tone];
-        const labelW = measureTextWidth(zone.label, 10) + 22;
+        const labelW = measureTextWidth(zone.label, 16.5) + 30;
         return (
           <g key={zone.id ?? idx} className="stage-edge-enter">
             <rect
@@ -551,10 +582,10 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
             />
             <rect
               x={zone.x + 12}
-              y={zone.y - 10}
-              width={Math.min(zone.w - 24, labelW)}
-              height={20}
-              rx={10}
+              y={zone.y - 14}
+              width={labelW}
+              height={28}
+              rx={12}
               fill="var(--sheet)"
               stroke={stroke}
               strokeWidth={1.25}
@@ -562,8 +593,8 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
             <circle cx={zone.x + 22} cy={zone.y} r={3.2} fill={stroke} />
             <text
               x={zone.x + 30}
-              y={zone.y + 3.5}
-              fontSize={9.8}
+              y={zone.y + 5.5}
+              fontSize={16.5}
               fontWeight={800}
               fill="var(--ink)"
             >
@@ -640,15 +671,16 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
         const totalTextH =
           box.labelLines.length * (box.titleFs + 3.5) +
           (box.subLines.length > 0 ? 4 + box.subLines.length * (box.subFs + 2.5) : 0);
-        const startTextY = top + (box.h - totalTextH) / 2 + box.titleFs;
+        const startTextY = top + (box.h - totalTextH) / 2 + box.titleFs + (node.badge ? 5 : 0);
 
         return (
           <g
             key={node.id}
-            opacity={node.dimmed ? 0.42 : 1}
+            data-node={node.id}
             className="stage-node-enter"
             style={{ animationDelay: `${idx * 45}ms` }}
           >
+            <title>{[node.label, node.sublabel].filter(Boolean).join(' · ')}</title>
             {/* Active halo */}
             {node.active && (
               <rect
@@ -748,24 +780,24 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
 
             {/* Corner Badge */}
             {node.badge && (() => {
-              const bw = Math.max(40, measureTextWidth(node.badge, 9.2) + 14);
+              const bw = Math.max(40, measureTextWidth(node.badge, 16.5) + 14);
               const bx = left + box.w - bw + 6;
-              const by = top - 10;
+              const by = top - 16;
               return (
                 <g transform={`translate(${bx}, ${by})`}>
                   <rect
                     width={bw}
-                    height={18}
-                    rx={9}
+                    height={26}
+                    rx={12}
                     fill={palette.badgeBg}
                     stroke="var(--edge)"
                     strokeWidth={1.2}
                   />
                   <text
                     x={bw / 2}
-                    y={12.2}
+                    y={18}
                     textAnchor="middle"
-                    fontSize={9.2}
+                    fontSize={16.5}
                     fontWeight={800}
                     fill="var(--ink)"
                   >
@@ -785,14 +817,14 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
                     ? 'var(--kpi-warn)'
                     : 'var(--kpi-good)';
               const barW = 46;
-              const pillW = Math.round(barW + measureTextWidth(node.meter.label, 9.2) + 20);
+              const pillW = Math.round(barW + measureTextWidth(node.meter.label, 16.5) + 20);
               const mx = Math.max(10, Math.min(990 - pillW, node.x - pillW / 2));
-              const my = Math.max(8, top - (node.badge ? 31 : 25));
+              const my = Math.max(8, top - (node.badge ? 48 : 31));
               return (
                 <g transform={`translate(${mx}, ${my})`}>
                   <rect
                     width={pillW}
-                    height={19}
+                    height={26}
                     rx={9.5}
                     fill="var(--sheet)"
                     stroke="var(--edge)"
@@ -800,7 +832,7 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
                   />
                   <rect
                     x={7}
-                    y={6.5}
+                    y={10}
                     width={barW}
                     height={6}
                     rx={3}
@@ -808,8 +840,8 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
                     stroke="var(--line-strong)"
                     strokeWidth={0.8}
                   />
-                  <rect x={7} y={6.5} width={(barW * pct) / 100} height={6} rx={3} fill={mColor} />
-                  <text x={barW + 13} y={12.8} fontSize={9.2} fontWeight={800} fill="var(--ink)">
+                  <rect x={7} y={10} width={(barW * pct) / 100} height={6} rx={3} fill={mColor} />
+                  <text x={barW + 13} y={18} fontSize={16.5} fontWeight={800} fill="var(--ink)">
                     {node.meter.label}
                   </text>
                 </g>
@@ -821,7 +853,7 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
 
       {/* 4. Floating Edge Labels */}
       {labelPills.map((pill) => (
-        <g key={pill.idx} opacity={pill.dimmed ? 0.45 : 1}>
+        <g key={pill.idx} data-edge-label={pill.idx}>
           <rect
             x={pill.x}
             y={pill.y}
@@ -834,9 +866,9 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
           />
           <text
             x={pill.x + pill.w / 2}
-            y={pill.y + 13}
+            y={pill.y + 19.5}
             textAnchor="middle"
-            fontSize={9.5}
+            fontSize={16.5}
             fontWeight={800}
             fill="var(--ink)"
           >
@@ -848,15 +880,14 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
       {/* 5. Stage Callout Notes */}
       {scene.callouts?.map((c, idx) => {
         const tone = c.tone ?? 'orange';
-        const cw = Math.min(340, measureTextWidth(c.text, 10) + 22);
-        const cx = Math.max(12, Math.min(988 - cw, c.x - cw / 2));
+        const { x: cx, w: cw } = calloutBox(c.x, c.y, c.text);
         return (
           <g key={idx} className="stage-node-enter">
             <rect
               x={cx + 1.5}
               y={c.y + 2}
               width={cw}
-              height={24}
+              height={30}
               rx={6}
               fill="var(--stage-shadow-ambient)"
             />
@@ -864,7 +895,7 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
               x={cx}
               y={c.y}
               width={cw}
-              height={24}
+              height={30}
               rx={6}
               fill={ACCENT_FILL[tone]}
               stroke="var(--edge)"
@@ -872,9 +903,9 @@ export function IsoFlowSvg({ scene, isPlaying, reducedMotion }: IsoFlowSvgProps)
             />
             <text
               x={cx + cw / 2}
-              y={c.y + 15.5}
+              y={c.y + 20.5}
               textAnchor="middle"
-              fontSize={9.8}
+              fontSize={16.5}
               fontWeight={800}
               fill="var(--ink)"
             >

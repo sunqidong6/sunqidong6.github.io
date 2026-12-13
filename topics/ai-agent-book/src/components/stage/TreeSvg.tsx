@@ -97,11 +97,11 @@ export function TreeSvg({ scene }: TreeSvgProps) {
                   x={(a.x + b.x) / 2}
                   y={midY + 3.5}
                   textAnchor="middle"
-                  fontSize={9}
+                  fontSize={16.5}
                   fontWeight={800}
                   fill="var(--ink)"
                 >
-                  {truncateText(edge.label, 74, 9)}
+                  {truncateText(edge.label, 74, 16.5)}
                 </text>
               </g>
             )}
@@ -113,7 +113,7 @@ export function TreeSvg({ scene }: TreeSvgProps) {
       {scene.nodes.map((node, idx) => {
         const tone = KIND_TONE[node.kind];
         const w = hasTerminal ? 146 : 164;
-        const h = 48;
+        const h = 64;
         const left = node.x - w / 2;
         const top = node.y - h / 2;
         const dimmed = node.status === 'abandoned' || node.status === 'compacted';
@@ -153,15 +153,15 @@ export function TreeSvg({ scene }: TreeSvgProps) {
             {/* Tag pill top-left */}
             <rect
               x={left + 8}
-              y={top - 9}
-              width={Math.max(44, measureTextWidth(node.tag, 8.8) + 12)}
-              height={16}
+              y={top - 15}
+              width={Math.max(44, measureTextWidth(node.tag, 16.5) + 12)}
+              height={23}
               rx={8}
               fill="var(--sheet)"
               stroke="var(--edge)"
               strokeWidth={1.1}
             />
-            <text x={left + 14} y={top + 2} fontSize={8.8} fontWeight={800} fill="var(--ink)">
+            <text x={left + 14} y={top + 2} fontSize={16.5} fontWeight={800} fill="var(--ink)">
               {node.tag}
             </text>
 
@@ -169,27 +169,27 @@ export function TreeSvg({ scene }: TreeSvgProps) {
               x={node.x}
               y={node.sublabel ? node.y + 1 : node.y + 5}
               textAnchor="middle"
-              fontSize={11}
+              fontSize={16.5}
               fontWeight={800}
               fill="var(--ink)"
             >
-              {truncateText(node.label, w - 16, 11)}
+              {truncateText(node.label, w - 16, 16.5)}
             </text>
             {node.sublabel && (
               <text
                 x={node.x}
-                y={node.y + 15}
+                y={node.y + 21}
                 textAnchor="middle"
-                fontSize={9.2}
+                fontSize={16.5}
                 fill="var(--ink-2)"
               >
-                {truncateText(node.sublabel, w - 16, 9.2)}
+                {truncateText(node.sublabel, w - 16, 16.5)}
               </text>
             )}
             {node.badge && (
-              <g transform={`translate(${left + w - 42}, ${top - 9})`}>
-                <rect width={48} height={16} rx={8} fill="var(--green)" stroke="var(--edge)" strokeWidth={1.1} />
-                <text x={24} y={11} textAnchor="middle" fontSize={8.6} fontWeight={800} fill="var(--ink)">
+              <g transform={`translate(${left + w - 42}, ${top - 15})`}>
+                <rect width={48} height={23} rx={8} fill="var(--green)" stroke="var(--edge)" strokeWidth={1.1} />
+                <text x={24} y={17} textAnchor="middle" fontSize={16.5} fontWeight={800} fill="var(--ink)">
                   {node.badge}
                 </text>
               </g>
@@ -200,7 +200,7 @@ export function TreeSvg({ scene }: TreeSvgProps) {
 
       {/* 3. Annotations */}
       {scene.annotations?.map((a, idx) => {
-        const w = Math.min(300, measureTextWidth(a.text, 9.6) + 20);
+        const w = Math.min(850, measureTextWidth(a.text, 16.5) + 20);
         const ax = Math.max(12, Math.min(988 - w, a.x - w / 2));
         return (
           <g key={idx}>
@@ -216,9 +216,9 @@ export function TreeSvg({ scene }: TreeSvgProps) {
             />
             <text
               x={ax + w / 2}
-              y={a.y + 14.5}
+              y={a.y + 17}
               textAnchor="middle"
-              fontSize={9.4}
+              fontSize={16.5}
               fontWeight={800}
               fill="var(--ink)"
             >
@@ -254,11 +254,11 @@ export function TreeSvg({ scene }: TreeSvgProps) {
             <text
               x={tx + 60}
               y={ty + 20}
-              fontSize={10.2}
+              fontSize={16.5}
               fontWeight={700}
               fill="var(--stage-terminal-ink)"
             >
-              {truncateText(scene.terminal.title, tw - 72, 10.2)}
+              {truncateText(scene.terminal.title, tw - 72, 16.5)}
             </text>
             {scene.terminal.lines.map((line, lIdx) => {
               const ly = ty + 54 + lIdx * 28;
@@ -279,7 +279,7 @@ export function TreeSvg({ scene }: TreeSvgProps) {
                   <text
                     x={tx + 16}
                     y={ly}
-                    fontSize={9.8}
+                    fontSize={16.5}
                     fontWeight={line.highlight ? 700 : 500}
                     fill={
                       line.highlight
@@ -289,7 +289,7 @@ export function TreeSvg({ scene }: TreeSvgProps) {
                           : 'var(--stage-terminal-ink)'
                     }
                   >
-                    {truncateText(line.text, tw - 30, 9.8)}
+                    {truncateText(line.text, tw - 30, 16.5)}
                   </text>
                 </g>
               );

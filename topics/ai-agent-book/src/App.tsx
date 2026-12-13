@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'reac
 import { stepKey, useProgress } from './utils/useProgress';
 import { X } from 'lucide-react';
 import { BOOK_CHAPTERS_META } from './data/bookManifest';
+import { bookForStep } from './data/bookLinks';
+import { LessonNav } from './components/LessonNav';
+import { useLessonScroll } from './utils/useLessonScroll';
 import { CHEATSHEET_SECTIONS } from './data/cheatsheet';
 import {
   ALL_LESSONS,
   CHAPTERS,
-  getChapterForLesson,
   getLessonBySlug,
   getNextLesson,
 } from './data/curriculum';
@@ -28,6 +30,9 @@ interface RouteState {
   bookChapterId: string;
   bookHeadingQuery?: string;
   labChapterFilter: number;
+  query?: string;
+  target?: string;
+  fromLesson?: boolean;
 }
 
 const STORAGE_THEME = 'agent-book-viz-theme';
@@ -45,89 +50,45 @@ function getInitialTheme(): Theme {
 }
 
 function parseHash(hash: string): RouteState {
-  const firstSlug = ALL_LESSONS[0]?.slug ?? '';
-  const cleaned = hash.replace(/^#\/?/, '').trim();
-
-  if (/^cheatsheet\/?$/.test(cleaned)) {
-    return {
-      mode: 'cheatsheet',
-      lessonSlug: firstSlug,
-      stepIndex: 0,
-      bookChapterId: 'chapter1',
-      labChapterFilter: 0,
-    };
-  }
-
-  const labMatch = cleaned.match(/^lab(?:\/(\d+))?\/?$/);
-  if (labMatch) {
-    return {
-      mode: 'lab',
-      lessonSlug: firstSlug,
-      stepIndex: 0,
-      bookChapterId: 'chapter1',
-      labChapterFilter: labMatch[1] ? parseInt(labMatch[1], 10) : 0,
-    };
-  }
-
-  const readMatch = cleaned.match(/^read(?:\/([^/?]+))?\/?$/);
-  if (readMatch) {
-    const reqCh = readMatch[1] || 'chapter1';
-    const valid = BOOK_CHAPTERS_META.some((c) => c.id === reqCh) ? reqCh : 'chapter1';
-    return {
-      mode: 'read',
-      lessonSlug: firstSlug,
-      stepIndex: 0,
-      bookChapterId: valid,
-      labChapterFilter: 0,
-    };
-  }
-
-  const m = cleaned.match(/^learn\/([^/]+)(?:\/(\d+))?\/?$/);
-  if (m) {
-    let slug = m[1];
-    try {
-      slug = decodeURIComponent(m[1]);
-    } catch {
-      // keep raw
-    }
-    const lesson = getLessonBySlug(slug) ?? ALL_LESSONS[0];
-    if (lesson) {
-      const req = m[2] ? parseInt(m[2], 10) : 1;
-      const idx = Math.max(0, Math.min(lesson.steps.length - 1, (Number.isNaN(req) ? 1 : req) - 1));
-      return {
-        mode: 'learn',
-        lessonSlug: lesson.slug,
-        stepIndex: idx,
-        bookChapterId: 'chapter1',
-        labChapterFilter: 0,
-      };
-    }
-  }
-
+  const [path, params] = hash.replace(/^#\/?/, '').split('?');
+  const search = new URLSearchParams(params);
+  const [view, part, number] = path.split('/');
+  const mode = view === 'lab' || view === 'read' || view === 'cheatsheet' ? view : 'learn';
+  const [slug, requested] = mode === 'learn'
+    ? [part, number]
+    : (search.get('from') ?? '').split('/');
+  const source = getLessonBySlug(slug);
+  const lesson = source ?? ALL_LESSONS[0];
+  const step = Number(requested);
   return {
-    mode: 'learn',
-    lessonSlug: firstSlug,
-    stepIndex: 0,
-    bookChapterId: 'chapter1',
-    labChapterFilter: 0,
+    mode,
+    lessonSlug: lesson.slug,
+    stepIndex: Number.isInteger(step) ? Math.max(0, Math.min(lesson.steps.length - 1, step - 1)) : 0,
+    bookChapterId: BOOK_CHAPTERS_META.some(c => c.id === part) ? part : 'chapter1',
+    bookHeadingQuery: search.get('heading') ?? undefined,
+    labChapterFilter: mode === 'lab' && /^([1-9]|10)$/.test(part) ? Number(part) : 0,
+    query: search.get('q') ?? undefined,
+    target: search.get('target') ?? undefined,
+    fromLesson: mode === 'learn' || Boolean(source),
   };
 }
 
 function toHash(r: RouteState): string {
-  if (r.mode === 'cheatsheet') return '#/cheatsheet';
-  if (r.mode === 'lab') return r.labChapterFilter > 0 ? `#/lab/${r.labChapterFilter}` : '#/lab';
-  if (r.mode === 'read') return `#/read/${r.bookChapterId}`;
-  return `#/learn/${encodeURIComponent(r.lessonSlug)}/${r.stepIndex + 1}`;
+  const step = stepKey(r.lessonSlug, r.stepIndex + 1);
+  const params = new URLSearchParams();
+  if (r.mode !== 'learn' && r.fromLesson) params.set('from', step);
+  if (r.query) params.set('q', r.query);
+  if (r.target) params.set('target', r.target);
+  if (r.mode === 'read' && r.bookHeadingQuery) params.set('heading', r.bookHeadingQuery);
+  let path: string = r.mode;
+  if (r.mode === 'learn') path += '/' + step;
+  if (r.mode === 'lab' && r.labChapterFilter) path += '/' + r.labChapterFilter;
+  if (r.mode === 'read') path += '/' + r.bookChapterId;
+  return '#/' + path + (params.size ? '?' + params : '');
 }
 
 export function App() {
-  const [route, setRoute] = useState<RouteState>(() =>
-    parseHash(typeof window !== 'undefined' ? window.location.hash : ''),
-  );
-  const [lastLearn, setLastLearn] = useState({
-    lessonSlug: route.lessonSlug || ALL_LESSONS[0]?.slug || '',
-    stepIndex: route.mode === 'learn' ? route.stepIndex : 0,
-  });
+  const [route, setRoute] = useState(() => parseHash(window.location.hash));
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [isPlaying, setIsPlaying] = useState(true);
   const [replayKey, setReplayKey] = useState(0);
@@ -136,34 +97,14 @@ export function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navigate = useCallback((next: RouteState) => {
-    setRoute(next);
-    if (next.mode === 'learn' && next.lessonSlug) {
-      setLastLearn({ lessonSlug: next.lessonSlug, stepIndex: next.stepIndex });
-    }
-    const h = toHash(next);
-    if (window.location.hash !== h) {
-      window.location.hash = h;
-    }
+    const hash = toHash(next);
+    if (window.location.hash !== hash) window.location.hash = hash;
   }, []);
 
+  const onRouteChange = useCallback(() => setRoute(parseHash(window.location.hash)), []);
   useEffect(() => {
-    const canonical = toHash(parseHash(window.location.hash));
-    if (window.location.hash !== canonical) {
-      window.history.replaceState(null, '', canonical);
-    }
-  }, []);
-
-  useEffect(() => {
-    const onHash = () => {
-      const parsed = parseHash(window.location.hash);
-      setRoute(parsed);
-      if (parsed.mode === 'learn' && parsed.lessonSlug) {
-        setLastLearn({ lessonSlug: parsed.lessonSlug, stepIndex: parsed.stepIndex });
-      }
-    };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
+    if (!window.location.hash) window.history.replaceState(null, '', toHash(route));
+  }, [route]);
 
   const currentLesson = useMemo(
     () => getLessonBySlug(route.lessonSlug) ?? ALL_LESSONS[0],
@@ -176,15 +117,12 @@ export function App() {
   }, [currentLesson, route.stepIndex]);
 
   const currentStep = currentLesson?.steps[safeStepIdx];
-  const currentChapter = currentLesson ? getChapterForLesson(currentLesson) : undefined;
   const nextLesson = currentLesson ? getNextLesson(currentLesson.slug) : undefined;
 
   const id = stepKey(currentLesson.slug, currentStep.stepNumber);
   const { seen, mastered, toggleMastered } = useProgress(route.mode === 'learn' ? id : undefined);
 
-  useEffect(() => {
-    if (route.mode === 'learn') window.scrollTo(0, 0);
-  }, [route.mode, id]);
+  useLessonScroll(onRouteChange, route.mode === 'learn' ? id : undefined);
 
   const applyTheme = useCallback((nextTheme: Theme) => {
     if (nextTheme === 'dark') {
@@ -249,37 +187,21 @@ export function App() {
   );
 
   const handleSelectLesson = useCallback(
-    (slug: string, stepNumber = 1) => {
-      const lesson = getLessonBySlug(slug);
-      const idx = lesson ? Math.max(0, Math.min(lesson.steps.length - 1, stepNumber - 1)) : 0;
+    (slug: string, stepNumber = 1, query?: string) => {
       navigate({
-        mode: 'learn',
-        lessonSlug: slug,
-        stepIndex: idx,
-        bookChapterId: route.bookChapterId,
-        labChapterFilter: 0,
+        mode: 'learn', lessonSlug: slug, stepIndex: stepNumber - 1,
+        bookChapterId: 'chapter1', labChapterFilter: 0, query,
       });
       setIsPlaying(true);
-      setReplayKey((k) => k + 1);
+      setReplayKey(k => k + 1);
       setMobileMenuOpen(false);
     },
-    [navigate, route.bookChapterId],
+    [navigate],
   );
 
   const handleSelectStep = useCallback(
-    (idx: number) => {
-      if (!currentLesson) return;
-      const clamped = Math.max(0, Math.min(currentLesson.steps.length - 1, idx));
-      navigate({
-        mode: 'learn',
-        lessonSlug: currentLesson.slug,
-        stepIndex: clamped,
-        bookChapterId: route.bookChapterId,
-        labChapterFilter: 0,
-      });
-      setIsPlaying(true);
-    },
-    [currentLesson, navigate, route.bookChapterId],
+    (idx: number) => handleSelectLesson(currentLesson.slug, idx + 1, route.query),
+    [currentLesson, handleSelectLesson, route.query],
   );
 
   const handlePrevStep = useCallback(() => {
@@ -300,47 +222,38 @@ export function App() {
   }, []);
 
   const handleOpenBook = useCallback(
-    (chapterId: string, headingQuery?: string) => {
-      navigate({
-        mode: 'read',
-        lessonSlug: lastLearn.lessonSlug,
-        stepIndex: lastLearn.stepIndex,
-        bookChapterId: chapterId,
-        bookHeadingQuery: headingQuery,
-        labChapterFilter: 0,
-      });
+    (chapterId: string, headingQuery?: string, target?: string, query?: string) => {
+      navigate({ ...route, mode: 'read', bookChapterId: chapterId, bookHeadingQuery: headingQuery, target, query });
     },
-    [lastLearn, navigate],
+    [route, navigate],
   );
 
   const handleOpenLab = useCallback(
-    (chapterNum = 0) => {
-      navigate({
-        mode: 'lab',
-        lessonSlug: lastLearn.lessonSlug,
-        stepIndex: lastLearn.stepIndex,
-        bookChapterId: route.bookChapterId,
-        labChapterFilter: chapterNum,
-      });
+    (chapterNum = 0, target?: string, query?: string) => {
+      navigate({ ...route, mode: 'lab', labChapterFilter: chapterNum, target, query });
     },
-    [lastLearn, navigate, route.bookChapterId],
+    [route, navigate],
   );
 
-  const handleChangeMode = useCallback(
-    (mode: AppMode) => {
-      navigate({
-        mode,
-        lessonSlug: lastLearn.lessonSlug,
-        stepIndex: lastLearn.stepIndex,
-        bookChapterId: route.bookChapterId || 'chapter1',
-        labChapterFilter: mode === 'lab' ? 0 : route.labChapterFilter,
-      });
-    },
-    [lastLearn, navigate, route.bookChapterId, route.labChapterFilter],
+  const handleSelectCheatsheet = useCallback(
+    (target?: string, query?: string) => navigate({ ...route, mode: 'cheatsheet', target, query }),
+    [route, navigate],
   );
+
+  const handleChangeMode = (mode: AppMode) => {
+    if (mode === route.mode) return;
+    const book = bookForStep(currentLesson.slug, currentStep.stepNumber);
+    switch (mode) {
+      case 'learn': return handleSelectLesson(currentLesson.slug, currentStep.stepNumber);
+      case 'read': return handleOpenBook(book.chapterId, book.headingQuery);
+      case 'lab': return handleOpenLab();
+      case 'cheatsheet': return handleSelectCheatsheet();
+    }
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((o) => !o);
@@ -369,16 +282,6 @@ export function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [searchOpen, route.mode, handlePrevStep, handleNextStep, handleReplay]);
 
-  const handleSelectCheatsheet = useCallback(
-    (sectionId: string) => {
-      handleChangeMode('cheatsheet');
-      window.setTimeout(() => {
-        document.getElementById(`cs-${sectionId}`)?.scrollIntoView({ behavior: 'smooth' });
-      }, 60);
-    },
-    [handleChangeMode],
-  );
-
   return (
     <div className="app-shell">
       <TopBar
@@ -391,26 +294,42 @@ export function App() {
         onGoHome={() => handleSelectLesson(ALL_LESSONS[0].slug, 1)}
       />
 
+      {route.mode !== 'learn' && route.fromLesson && (
+        <div className="return-bar">
+          <button type="button" className="icon-btn" onClick={() => handleChangeMode('learn')}>
+            ← 回到第 {currentStep.stepNumber} 步
+          </button>
+          <span>{currentLesson.title} · {currentStep.shortLabel}</span>
+        </div>
+      )}
+
       {route.mode === 'cheatsheet' && (
         <CheatsheetView
           sections={CHEATSHEET_SECTIONS}
+          query={route.query}
+          target={route.target}
+          onQueryChange={q => handleSelectCheatsheet(undefined, q)}
           onJumpToLesson={(slug, step) => handleSelectLesson(slug, step ?? 1)}
         />
       )}
 
       {route.mode === 'lab' && (
         <LabView
+          key={toHash(route)}
           initialChapterFilter={route.labChapterFilter}
+          target={route.target}
           onOpenBookChapter={(chId) => handleOpenBook(chId)}
         />
       )}
 
       {route.mode === 'read' && (
         <BookReaderView
+          key={toHash(route)}
           chapterId={route.bookChapterId}
+          quizId={route.target}
           headingQuery={route.bookHeadingQuery}
           onSelectChapter={(chId, q) => handleOpenBook(chId, q)}
-          onJumpToLesson={(slug) => handleSelectLesson(slug, 1)}
+          onJumpToLesson={route.fromLesson ? undefined : handleSelectLesson}
           onOpenLabChapter={(chNum) => handleOpenLab(chNum)}
         />
       )}
@@ -431,23 +350,13 @@ export function App() {
           />
 
           <StagePanel
+            key={'scene-' + id}
             lesson={currentLesson}
             step={currentStep}
-            stepIndex={safeStepIdx}
-            totalSteps={currentLesson.steps.length}
-            chapterColor={currentChapter?.color ?? 'sage'}
             isPlaying={isPlaying}
             replayKey={replayKey}
-            canPrev={safeStepIdx > 0}
-            canNext={safeStepIdx < currentLesson.steps.length - 1}
-            onTogglePlay={() => setIsPlaying((p) => !p)}
+            onTogglePlay={() => setIsPlaying(p => !p)}
             onReplay={handleReplay}
-            nextLesson={nextLesson}
-            onGoNextLesson={() => nextLesson && handleSelectLesson(nextLesson.slug)}
-            mastered={mastered.has(id)}
-            onToggleMastered={toggleMastered}
-            onPrevStep={handlePrevStep}
-            onNextStep={handleNextStep}
           />
 
           <InspectorPanel
@@ -457,15 +366,19 @@ export function App() {
             step={currentStep}
             stepIndex={safeStepIdx}
             totalSteps={currentLesson.steps.length}
-            nextLesson={nextLesson}
-            canPrev={safeStepIdx > 0}
-            canNext={safeStepIdx < currentLesson.steps.length - 1}
             onSelectStep={handleSelectStep}
-            onPrevStep={handlePrevStep}
-            onNextStep={handleNextStep}
-            onGoNextLesson={() => nextLesson && handleSelectLesson(nextLesson.slug, 1)}
             onOpenOriginalBook={(chId, q) => handleOpenBook(chId, q)}
             onOpenLab={(chNum) => handleOpenLab(chNum ?? 0)}
+          />
+
+          <LessonNav
+            lesson={currentLesson}
+            number={currentStep.stepNumber}
+            nextLesson={nextLesson}
+            mastered={mastered.has(id)}
+            onToggleMastered={toggleMastered}
+            onPrevStep={handlePrevStep}
+            onNextStep={handleNextStep}
           />
         </main>
       )}
@@ -503,9 +416,11 @@ export function App() {
         lessons={ALL_LESSONS}
         cheatsheet={CHEATSHEET_SECTIONS}
         onClose={() => setSearchOpen(false)}
-        onSelectLessonStep={(slug, step) => handleSelectLesson(slug, step)}
+        initialQuery={route.query}
+        onSelectLessonStep={handleSelectLesson}
+        onSelectExperiment={handleOpenLab}
         onSelectCheatsheet={handleSelectCheatsheet}
-        onSelectBookChapter={(chId, q) => handleOpenBook(chId, q)}
+        onSelectBookChapter={handleOpenBook}
       />
     </div>
   );

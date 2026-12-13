@@ -87,7 +87,7 @@
   --font-mono: 'JetBrains Mono', 'Noto Sans SC', ui-monospace, SFMono-Regular, Menlo, monospace;
   --topbar-h: 54px;
   --sidebar-w: 256px;
-  --inspector-w: 360px;
+  --inspector-w: 380px;
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -263,6 +263,7 @@ a {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

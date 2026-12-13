@@ -120,18 +120,8 @@
   color: var(--muted);
 }
 
-.cs-stage-frame {
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--edge);
-  background: var(--stage-bg);
-  background-image: radial-gradient(var(--grid-dot) 1.15px, transparent 1.15px);
-  background-size: 18px 18px;
-  padding: 8px;
-  aspect-ratio: 1000 / 520;
-  max-height: 440px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+@media (min-width: 1200px) {
+  .cs-section .stage-card { height: 510px; }
 }
 
 .cs-cards-grid {

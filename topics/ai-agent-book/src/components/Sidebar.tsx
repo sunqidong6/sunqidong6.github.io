@@ -137,10 +137,8 @@ export function Sidebar({
                         <span className="lesson-item-body">
                           <div className="lesson-item-title">{lesson.title}</div>
                           <div className="lesson-item-meta">
-                            <span>{lesson.bookRef}</span>
-                            <span>·</span>
+                            <span className="lesson-ref">{lesson.bookRef}</span>
                             <span>看过 {ids.filter(id => seen.has(id)).length}/{ids.length}</span>
-                            <span>·</span>
                             <span>{lesson.level}</span>
                           </div>
                         </span>

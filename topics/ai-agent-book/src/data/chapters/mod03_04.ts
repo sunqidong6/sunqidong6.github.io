@@ -44,7 +44,8 @@ export const CHAPTERS_03_04: Chapter[] = [
             stepNumber: 1,
             shortLabel: '跨会话失忆',
             badge: 'PROBLEM',
-            title: '新开一个会话窗口，Agent 就把你的习惯忘得一干二净',
+            title: '为什么换个会话就忘了用户偏好？',
+            takeaway: '新会话需要主动读取已保存且适用于当前用户的记忆。',
             paragraphs: [
               '单次对话内的上下文是**短期工作记忆**，窗口一关便烟消云散。但真实个人助手或企业 Agent 需要跨周、跨月记住用户的技术栈、汇报偏好、历史决策和已否决方案。',
               '原书第 3 章（v3.0）用订票偏好变化、旅行日期与证件有效期说明用户记忆的三个核心判断：**该记什么、何时更新、取回后是否仍然适用**；除了向量召回与结构化查询，还可用 **Jev 类判断模型** 筛选当前任务真正用得上的记忆，防止过期偏好干扰决策。',
@@ -79,7 +80,8 @@ export const CHAPTERS_03_04: Chapter[] = [
             stepNumber: 2,
             shortLabel: '记忆三层结构',
             badge: 'MECHANISM',
-            title: '借鉴认知科学：工作记忆、情景记忆与语义记忆',
+            title: '临时信息和长期知识该怎么分开？',
+            takeaway: '当前任务放在工作记忆中，具体经历按事件保存，稳定事实才提炼为长期知识。',
             paragraphs: [
               '把所有聊天记录一股脑塞进向量库，很快就会被噪声淹没。书中将 Agent 记忆划分为三层：',
               '- **工作记忆（Working）**：当前上下文窗口，高速、容量小；\n- **情景记忆（Episodic）**：按时间记录的“某天发生了某次故障及排查过程”；\n- **语义记忆（Semantic）**：从多次事件中提炼出的稳定事实与用户画像（如“生产库禁止无索引全表扫描”）。',
@@ -127,7 +129,8 @@ export const CHAPTERS_03_04: Chapter[] = [
             stepNumber: 3,
             shortLabel: '四种存储形态',
             badge: 'SOLUTION',
-            title: '不止是向量库：4 种记忆表示与“可执行代码记忆”',
+            title: '记忆该用文字、结构化数据还是代码保存？',
+            takeaway: '按使用方式选择表示形式，让下一次读取、更新或执行都能受到检查。',
             paragraphs: [
               '原书对比了四种主流记忆表示：**① 结构化 KV/Profile**（查偏好最快）、**② Markdown/自然语言笔记**（可读可编辑，适合文件系统范式）、**③ 实体关系图谱**（擅长多跳推理）、**④ 可执行代码**（把验证过的流程固化成脚本函数，零误差复现）。',
               '实践表明，**混合表示**效果最好：用户基础档案用结构化字段，经验教训用 Markdown 笔记，反复执行的数据转换规则直接沉淀成代码。',
@@ -150,7 +153,7 @@ export const CHAPTERS_03_04: Chapter[] = [
                 { id: 'kv', x: 520, y: 105, label: '1. 结构化 KV / 画像', sublabel: '语言、时区、角色权限', icon: 'database', tone: 'blue', size: 'lg' },
                 { id: 'md', x: 520, y: 215, label: '2. Markdown 笔记', sublabel: '项目背景、会议结论（可手动改）', icon: 'file', tone: 'violet', size: 'lg' },
                 { id: 'kg', x: 520, y: 325, label: '3. 实体关系图谱', sublabel: '服务依赖、组织架构多跳关系', icon: 'git-branch', tone: 'orange', size: 'lg' },
-                { id: 'py', x: 520, y: 440, label: '4. 可执行代码/Skill', sublabel: '固化高频校验与处理脚本', icon: 'code', tone: 'green', size: 'lg', active: true, badge: '进阶形态' },
+                { id: 'py', x: 520, y: 465, label: '4. 可执行代码/Skill', sublabel: '固化高频校验与处理脚本', icon: 'code', tone: 'green', size: 'lg', active: true, badge: '进阶形态' },
               ],
               edges: [
                 { from: 'src', to: 'kv', packetColor: 'blue' },
@@ -164,7 +167,8 @@ export const CHAPTERS_03_04: Chapter[] = [
             stepNumber: 4,
             shortLabel: '整理与日志脱敏',
             badge: 'SOLUTION',
-            title: '记忆整理（去重/冲突解决）与隐私脱敏流水线',
+            title: '新记忆与旧记录冲突时怎么办？',
+            takeaway: '先排除敏感信息和重复项，再依据来源、时间与适用范围决定是否更新。',
             paragraphs: [
               '用户上周说“我在北京出差”，这周说“我已经回上海了”。如果只追加不整理，两条矛盾记忆会同时被召回让模型错乱。成熟的记忆系统（如 Mem0/Memobase 范式）会在写入时执行 `ADD / UPDATE / DELETE / NOOP` 决策。',
               '同时，原书 `chapter3/log-sanitization` 强调：写入持久记忆或训练日志前，必须经过**正则 + NER 双层脱敏**，剔除 API Key、手机号、身份证与敏感凭证。',
@@ -216,7 +220,8 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 5,
             shortLabel: '记忆决策表',
             badge: 'RECAP',
-            title: '用户记忆系统选型速览',
+            title: '如何判断一条记忆值得长期保留？',
+            takeaway: '只有未来还能用、来源可信且允许保存的信息才适合跨会话复用。',
             paragraphs: [
               '用户记忆不是越重越好：个人/开发工具优先用可审查的 Markdown + 轻量索引；多用户 SaaS 才需要引入独立记忆抽取与冲突整理服务。',
             ],
@@ -285,7 +290,8 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 1,
             shortLabel: '纯向量盲区',
             badge: 'PROBLEM',
-            title: '为什么只靠 Embedding 语义搜索，经常搜不到精确错误码？',
+            title: '为什么语义搜索容易漏掉精确错误码？',
+            takeaway: '向量偏重语义相似度，关键词检索更适合匹配必须逐字一致的标识符。',
             paragraphs: [
               '稠密向量（Dense Embedding）擅长理解同义改写（“怎么退货”匹配“退款政策”），但对**精确标识符（错误码 `ERR_40912`、函数名 `convertToLlm`、产品型号）**往往表现糟糕——因为这些词在语义空间里缺乏泛化邻域。',
               '反之，稀疏关键词检索（BM25）能一击命中字面精确词，却听不懂口语化的同义表达。两者天生互补。',
@@ -321,7 +327,8 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 2,
             shortLabel: '混合检索管道',
             badge: 'SOLUTION',
-            title: '工业级检索流水线：Dense + BM25 → RRF 融合 → Reranker 精排',
+            title: '怎样从两份检索结果中挑出最相关的文档？',
+            takeaway: '先用 RRF 合并关键词和向量排名，再对候选文档精排，选出前五条。',
             paragraphs: [
               '两路召回的分数尺度完全不同（余弦相似度 0–1 vs BM25 无上限得分），直接相加会失真。工程上使用 **RRF（Reciprocal Rank Fusion，倒数排名融合）**：只看文档在各路中的排名 `1 / (k + rank)`，稳健地合并候选集。',
               '合并后的 Top-50 再交给 **Cross-Encoder Reranker** 做逐对深度语义交互打分，精选出 Top-5 高信噪比片段送入 LLM。',
@@ -358,9 +365,9 @@ def sanitize_before_store(text: str) -> str:
               nodes: [
                 { id: 'q', x: 105, y: 270, label: 'Query', sublabel: '检索请求', icon: 'search', tone: 'neutral', size: 'sm' },
                 { id: 'd', x: 300, y: 175, label: 'Dense 向量库', sublabel: 'Top-30', icon: 'database', tone: 'blue', size: 'sm' },
-                { id: 's', x: 300, y: 365, label: 'BM25 倒排索引', sublabel: 'Top-30', icon: 'file', tone: 'orange', size: 'sm' },
+                { id: 's', x: 300, y: 365, label: 'BM25 检索', sublabel: 'Top-30', icon: 'file', tone: 'orange', size: 'sm' },
                 { id: 'rrf', x: 525, y: 270, label: 'RRF 排名融合', sublabel: '消除分数尺度差', icon: 'layers', tone: 'violet', active: true },
-                { id: 'rr', x: 745, y: 270, label: 'Reranker 精排', sublabel: 'Cross-Encoder 挑 Top-5', icon: 'scale', tone: 'green' },
+                { id: 'rr', x: 745, y: 270, label: '精排', sublabel: '交叉编码器', icon: 'scale', tone: 'green' },
                 { id: 'llm', x: 925, y: 270, label: 'LLM', sublabel: '精准作答', icon: 'brain', tone: 'dark', size: 'sm' },
               ],
               edges: [
@@ -377,7 +384,8 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 3,
             shortLabel: '上下文感知分块',
             badge: 'MECHANISM',
-            title: 'Contextual Retrieval：为什么切碎的文档段会丢失主语？',
+            title: '切分文档后如何保留段落的主语？',
+            takeaway: '给片段补上简短的文档背景，让检索器能识别它描述的对象。',
             paragraphs: [
               '传统固定长度切块（Chunking）常常把一段文字切得没头没尾——比如切片里写着“本季度同比上涨 18%”，却丢失了它属于**哪家公司、哪一年、哪个业务线**。',
               '原书第 3 章介绍了 **上下文感知检索（Contextual Retrieval）**：入库建索引前，先用轻量模型结合整篇文档给每个 Chunk 补写 1–2 句背景前缀，再同时建 Dense 与 BM25 索引，大幅降低检索错配率。',
@@ -425,7 +433,8 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 4,
             shortLabel: 'Agentic RAG',
             badge: 'SOLUTION',
-            title: '从“固定 RAG 管道”升级到 Agentic RAG：让 Agent 自主决定怎么查',
+            title: '什么时候需要让 Agent 自己决定怎么查？',
+            takeaway: '问题需要多轮补证时，模型可以根据已有结果改写查询或更换检索工具。',
             paragraphs: [
               '传统 RAG 像一条死板传送带：不管问题需不需要查库、查得准不准，都在提问前硬塞 5 段文字给模型。',
               '**Agentic RAG** 把检索能力封装成工具（`search_docs`、`grep_code`、`read_section`、`query_sql`）：Agent 先看目录或试搜一轮，**发现信息不足就换关键词二次检索、或顺着文件目录直接精读原文**，真正像人类研究员一样查资料。',
@@ -468,7 +477,8 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 5,
             shortLabel: '检索决策表',
             badge: 'RECAP',
-            title: '知识检索架构选型速览',
+            title: '怎样判断该改检索流程的哪一环？',
+            takeaway: '先看正确证据有没有入选候选集，再检查排序和生成阶段有没有用好它。',
             paragraphs: [
               '第 3 章的核心洞见是：**不要迷信单一向量库**。结合业务数据形态，合理搭配结构化目录、混合检索和 Agent 自主查询工具。',
             ],
@@ -548,7 +558,8 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 1,
             shortLabel: '工具三大分类',
             badge: 'MECHANISM',
-            title: '工具不只是调 API：感知、执行与协作三足鼎立',
+            title: '工具能为 Agent 提供哪些能力？',
+            takeaway: '感知工具读取事实，执行工具改变状态，协作工具把任务或信息交给他人。',
             paragraphs: [
               '第 4 章（v3.0）把 Agent 工具细分为五类：**① 感知工具（只读）**、**② 执行工具（改状态，需强校验与独立审查）**、**③ 协作工具**、**④ 用户沟通工具**与**⑤ 事件触发工具**。',
               '明确分类的最大价值是**分层定权与成本隔离**：只读感知工具可并发放行；高副作用执行工具与后台任务必须受沙盒与调度配额约束（v3.0 特别警示了“复制工作区写满 3 TB 磁盘”“后台任务占满百核服务器”等真实工程坑）。',
@@ -586,7 +597,8 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 2,
             shortLabel: '工具表达光谱',
             badge: 'INSIGHT',
-            title: '专用工具、通用执行器还是 Skill？能力表达的三选一',
+            title: '应该把能力做成工具还是 Skill？',
+            takeaway: '固定动作适合专用工具，多步操作经验适合 Skill，开放计算需要受限的执行环境。',
             paragraphs: [
               '给模型暴露同一个能力有三种方式：**专用工具**（如 `create_jira_issue`，强 Schema 校验、易审计但数量易爆炸）、**通用执行器**（如 `bash` / `python`，极简灵活但依赖沙箱隔离）、**Skill**（用自然语言 SOP 教模型调用已有 CLI/脚本）。',
               '优秀实践往往做“薄工具 + 厚 Skill”：高频高危动作封装为强类型专用工具，长尾组合任务交给通用执行器 + Skill 手册。',
@@ -619,7 +631,8 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 3,
             shortLabel: 'MCP 膨胀危机',
             badge: 'PROBLEM',
-            title: 'MCP 统一了协议，但把 100 个工具全塞进上下文会怎样？',
+            title: '接入 MCP 后为什么还要筛选工具？',
+            takeaway: '协议统一了调用方式，但每项工具定义仍会占用上下文并增加选择难度。',
             paragraphs: [
               'MCP（Model Context Protocol）像 AI 世界的 USB-C，让工具一次开发、到处接入。但当一个 Agent 同时挂载浏览器、数据库、日历、Slack、GitHub 多个 MCP Server 时，**启动首轮就会灌入 80–150 个工具 Schema，吃掉 25k–50k Token！**',
               '更糟的是，名字相近的工具越多，模型选错工具的概率越高（工具选择退化），同时还浪费海量首轮输入费用。',
@@ -677,13 +690,14 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 4,
             shortLabel: '主动工具发现',
             badge: 'SOLUTION',
-            title: '实验 4-6：两阶段主动工具发现，让模型自己“搜工具”',
+            title: '模型如何按需找到合适的工具？',
+            takeaway: '实验 4-1 先检索工具目录，再加载候选工具的定义并发起调用。',
             paragraphs: [
               '原书 `chapter4/active-tool-discovery` 演示了两种优雅解法：**① 层次化目录**（先给一级分类，进入领域再展开子工具）；**② 主动工具搜索（`search_tools(query)`）**——模型只常驻一个极轻量的元工具，遇到需求时先搜索候选工具定义，拿回精确 Schema 后再执行。',
               '再进一步结合 **Code Mode**（让模型写短脚本编排多个工具调用，再经独立审查与沙箱执行），既彻底消除工具 Schema 膨胀，又把多步中间结果留在代码执行环境里，不污染主上下文。',
             ],
             sourceDrawer: {
-              title: '两阶段主动工具发现（实验 4-6）',
+              title: '两阶段主动工具发现（实验 4-1）',
               filePath: 'chapter4/active-tool-discovery/discovery.py',
               githubUrl: `${GH}/chapter4/active-tool-discovery/discovery.py`,
               language: 'py',
@@ -727,7 +741,8 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 5,
             shortLabel: '工具决策表',
             badge: 'RECAP',
-            title: '工具系统与 MCP 设计速查',
+            title: '怎样让模型更可靠地使用工具？',
+            takeaway: '写清用途、参数约束和返回值，让失败信息能够指导下一次操作。',
             paragraphs: [
               '工具描述是写给大模型看的“API 文档”。把参数说明写清楚、把错误提示写成“可执行的修复建议”，往往比换更贵的模型见效更快。',
             ],
@@ -795,7 +810,8 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 1,
             shortLabel: '代码即元工具',
             badge: 'INSIGHT',
-            title: '为什么通用 Agent（从 Manus 到 OpenClaw）底层都是 Coding Agent？',
+            title: '代码为什么能扩展通用 Agent 的能力？',
+            takeaway: '通过编写和运行代码，Agent 可以把多个已有接口组合成新的任务流程。',
             paragraphs: [
               '如果只靠预设的静态工具，遇到“清洗一份非标准 CSV 并画 3 张统计图”这类长尾需求就会束手无策。但只要给 Agent 赋予**写代码并执行**的能力，它就能现场造出一次性专用工具！',
               '原书第 5 章点出核心判断：**代码是“能创造新工具的工具”**。数学计算、逻辑约束、格式转换、调用陌生 API，全部可以通过生成并运行脚本获得 100% 确定性结果。',
@@ -815,11 +831,11 @@ def sanitize_before_store(text: str) -> str:
               title: 'Coding 内核如何撬动通用 Agent 的五大元能力',
               nodes: [
                 { id: 'core', x: 245, y: 270, label: 'Coding Agent 内核', sublabel: 'Read / Search / Edit / Bash', icon: 'terminal', tone: 'green', size: 'platform', active: true },
-                { id: 'm1', x: 705, y: 95, label: '1. 代码作为思考工具', sublabel: '精确数学/统计/逻辑求解', icon: 'cpu', tone: 'blue', size: 'lg' },
-                { id: 'm2', x: 705, y: 185, label: '2. 固化业务规则', sublabel: '把软提示词编译成硬校验脚本', icon: 'shield', tone: 'violet', size: 'lg' },
-                { id: 'm3', x: 705, y: 275, label: '3. 媒体与文档生成', sublabel: 'SVG / PPT / FFmpeg 视频剪辑', icon: 'sparkles', tone: 'orange', size: 'lg' },
-                { id: 'm4', x: 705, y: 365, label: '4. 系统适配器 & 生成式 UI', sublabel: '动态写胶水代码对接任意系统', icon: 'plug', tone: 'blue', size: 'lg' },
-                { id: 'm5', x: 705, y: 455, label: '5. Agent 自举', sublabel: '写代码创建、测试并修复新工具', icon: 'loop', tone: 'green', size: 'lg' },
+                { id: 'm1', x: 705, y: 60, label: '1. 代码作为思考工具', sublabel: '精确数学/统计/逻辑求解', icon: 'cpu', tone: 'blue', size: 'lg' },
+                { id: 'm2', x: 705, y: 168, label: '2. 固化业务规则', sublabel: '把规则写成检查脚本', icon: 'shield', tone: 'violet', size: 'lg' },
+                { id: 'm3', x: 705, y: 276, label: '3. 媒体与文档生成', sublabel: '绘图、排版、剪辑视频', icon: 'sparkles', tone: 'orange', size: 'lg' },
+                { id: 'm4', x: 705, y: 384, label: '4. 适配系统与界面', sublabel: '用代码对接不同系统', icon: 'plug', tone: 'blue', size: 'lg' },
+                { id: 'm5', x: 705, y: 492, label: '5. Agent 自举', sublabel: '创建、测试并修复工具', icon: 'loop', tone: 'green', size: 'lg' },
               ],
               edges: [
                 { from: 'core', to: 'm1', packetColor: 'blue', status: 'active' },
@@ -834,7 +850,8 @@ def sanitize_before_store(text: str) -> str:
             stepNumber: 2,
             shortLabel: '工程自修复闭环',
             badge: 'MECHANISM',
-            title: '生产级 Coding Agent 全流程：定位 → 最小编辑 → 自动化验证 → 自修复',
+            title: '怎样确认一次代码修改真的解决了问题？',
+            takeaway: '先定位相关代码，做小范围修改，再运行可重复的验证并根据失败信息修正。',
             paragraphs: [
               '写代码本身只占 20%，真正让 Coding Agent 可用的是**区分“代码运行了”与“交付物正确”的验收闭环**：不仅跑编译器与单测，还要校验真实业务语义（v3.0 举例：支付报表里的“元与分”单位错位、幻灯片渲染后的视觉错版，都不会触发 Python 报错，必须靠断言与多模态渲染验收捕获）。',
               '如果遇到连续 3 次修不好同一报错，Harness 会触发**故障升级**：回滚脏改动、重新阅读上下文，或向人类报告当前阻塞假设，避免越改越乱。',
@@ -904,7 +921,8 @@ TOOLS = [
             stepNumber: 3,
             shortLabel: '搜索与编辑技巧',
             badge: 'SOLUTION',
-            title: '搜索与编辑工具的设计细节，直接决定 Coding Agent 智商',
+            title: '编辑工具如何减少改错位置的风险？',
+            takeaway: '用唯一上下文定位修改位置，匹配不确定时返回错误并重新读取。',
             paragraphs: [
               '**搜索工具**：大仓库不能一次读全盘，必须组合 `glob`（看目录骨架）、`ripgrep`（毫秒级正则检索）和带行号的**按区间 `read_file`**，只把相关函数放进上下文。',
               '**编辑工具**：整文件重写既费输出 Token 又容易误删注释；行号 Diff 在模型数错行号时容易错位。工程界最稳健的方案是**唯一上下文片段匹配替换（Search-and-Replace Block）**，匹配不唯一时直接报错让模型补充上下文。',
@@ -943,7 +961,8 @@ TOOLS = [
             stepNumber: 4,
             shortLabel: '沙箱安全隔离',
             badge: 'SOLUTION',
-            title: '允许 Agent 跑任意代码时，如何防止把宿主机炸掉？',
+            title: '怎样限制运行生成代码带来的风险？',
+            takeaway: '在隔离环境中执行，只开放任务所需的文件、网络和计算资源。',
             paragraphs: [
               '既然赋予了 Shell/Python 执行能力，安全边界就必须建在**操作系统与容器隔离层**（Docker / Firecracker microVM / 无网络隔离沙箱），而非口头嘱咐模型别运行 `rm -rf`。',
               '同时配合**只读挂载敏感目录、临时副本工作区、CPU/内存/超时配额与外网白名单**，确保哪怕模型写出死循环或中了依赖包投毒，爆炸半径也严格锁死在一次性容器内。',
@@ -981,7 +1000,8 @@ TOOLS = [
             stepNumber: 5,
             shortLabel: 'Coding 决策表',
             badge: 'RECAP',
-            title: 'Coding Agent 工程实践速查',
+            title: '怎样判断一个编程任务已经完成？',
+            takeaway: '把任务要求转成可执行检查，核对代码差异和运行结果后再确认完成。',
             paragraphs: [
               '第 5 章标志着“构建单个可用 Agent（第 1–5 章）”闭环完成：具备上下文工程、记忆检索、工具生态与代码执行自修复后，你已经能搭建生产级 Coding / 通用 Agent。',
             ],

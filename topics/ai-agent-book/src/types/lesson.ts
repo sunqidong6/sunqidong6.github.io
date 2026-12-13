@@ -212,6 +212,7 @@ export interface TokenTrack {
   title: string;
   subtitle?: string;
   totalBudget: number;
+  totalIsInput?: boolean; // Cumulative input rather than a context window limit.
   usedTokens: number;
   cacheHitEnd?: number;
   cutPointPos?: number;
@@ -376,6 +377,7 @@ export interface LessonStep {
   shortLabel: string;
   badge: StepBadge;
   title: string;
+  takeaway: string;
   paragraphs: string[];
   callout?: StepCallout;
   diffs?: StepDiff[];

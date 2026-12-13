@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { TokenMiniChart, TokenSegmentTone, TokenSlicesScene, TokenTrack } from '../../types/lesson';
-import { ACCENT_FILL, ACCENT_STROKE, measureTextWidth, truncateText } from './svgUtils';
+import { ACCENT_FILL, ACCENT_STROKE, truncateText } from './svgUtils';
 
 interface TokenSlicesSvgProps {
   scene: TokenSlicesScene;
@@ -41,9 +41,9 @@ function renderMiniChart(chart: TokenMiniChart, yTop: number) {
   const w = 908;
   const h = 152;
   const px = 48;
-  const py = 30;
-  const pw = w - 208;
-  const ph = h - 54;
+  const py = 46;
+  const pw = w - 310;
+  const ph = h - 72;
 
   const allPts = chart.series.flatMap((s) => s.points);
   const minX = Math.min(...allPts.map((p) => p[0]));
@@ -76,7 +76,7 @@ function renderMiniChart(chart: TokenMiniChart, yTop: number) {
         stroke="var(--edge)"
         strokeWidth={1.45}
       />
-      <text x={x0 + 14} y={yTop + 19} fontSize={11} fontWeight={800} fill="var(--ink)">
+      <text x={x0 + 14} y={yTop + 19} fontSize={16.5} fontWeight={800} fill="var(--ink)">
         {chart.title}
       </text>
 
@@ -93,7 +93,7 @@ function renderMiniChart(chart: TokenMiniChart, yTop: number) {
               stroke="var(--line)"
               strokeDasharray={frac === 0 ? undefined : '4 4'}
             />
-            <text x={x0 + px - 8} y={gy + 3.5} textAnchor="end" fontSize={9} fill="var(--muted)">
+            <text x={x0 + px - 8} y={gy + 3.5} textAnchor="end" fontSize={16.5} fill="var(--muted)">
               {val}
             </text>
           </g>
@@ -114,7 +114,7 @@ function renderMiniChart(chart: TokenMiniChart, yTop: number) {
               strokeDasharray="4 3"
             />
             {chart.highlightNote && (
-              <text x={hx + 5} y={yTop + py + 11} fontSize={9.2} fontWeight={800} fill="var(--rust)">
+              <text x={hx + 5} y={yTop + py + 11} fontSize={16.5} fontWeight={800} fill="var(--rust)">
                 {chart.highlightNote}
               </text>
             )}
@@ -147,7 +147,7 @@ function renderMiniChart(chart: TokenMiniChart, yTop: number) {
             {/* Legend on right */}
             <g transform={`translate(${x0 + px + pw + 18}, ${yTop + py + 12 + sIdx * 24})`}>
               <rect width={12} height={12} rx={3} fill={ACCENT_FILL[s.tone]} stroke={stroke} strokeWidth={1.4} />
-              <text x={18} y={9.5} fontSize={10} fontWeight={700} fill="var(--ink)">
+              <text x={18} y={9.5} fontSize={16.5} fontWeight={700} fill="var(--ink)">
                 {s.label}
               </text>
             </g>
@@ -155,10 +155,10 @@ function renderMiniChart(chart: TokenMiniChart, yTop: number) {
         );
       })}
 
-      <text x={x0 + px + pw} y={yTop + h - 8} textAnchor="end" fontSize={9.2} fill="var(--muted)">
+      <text x={x0 + px + pw} y={yTop + h - 8} textAnchor="end" fontSize={16.5} fill="var(--muted)">
         {chart.xLabel}
       </text>
-      <text x={x0 + 14} y={yTop + py + ph / 2} fontSize={9} fill="var(--muted)">
+      <text x={x0 + w - 14} textAnchor="end" y={yTop + 19} fontSize={16.5} fill="var(--muted)">
         {chart.yLabel}
       </text>
     </g>
@@ -190,10 +190,11 @@ function renderTrack(
   });
 
   const usedPct = Math.round((track.usedTokens / Math.max(1, track.totalBudget)) * 100);
-  const pctColor =
-    usedPct >= 85 ? 'var(--kpi-bad)' : usedPct >= 60 ? 'var(--kpi-warn)' : 'var(--kpi-good)';
+  const isMeasuredTotal = track.totalIsInput;
+  const pctColor = isMeasuredTotal ? 'var(--ink)'
+    : usedPct >= 85 ? 'var(--kpi-bad)' : usedPct >= 60 ? 'var(--kpi-warn)' : 'var(--kpi-good)';
   const hasTopMarker = Boolean(track.cacheHitEnd || track.cutPointPos);
-  const headerY = hasTopMarker ? barY - 34 : barY - 14;
+  const headerY = hasTopMarker ? barY - 44 : barY - 16;
 
   const cacheW = track.cacheHitEnd
     ? Math.min(barW, (track.cacheHitEnd / denom) * barW)
@@ -208,21 +209,23 @@ function renderTrack(
   return (
     <g key={track.id} className="stage-bar-enter" style={{ animationDelay: `${idx * 75}ms` }}>
       {/* Track header */}
-      <text x={barX} y={headerY} fontSize={12.5} fontWeight={800} fill="var(--ink)">
+      <text x={barX} y={headerY - 23} fontSize={18} fontWeight={800} fill="var(--ink)">
         {track.title}
       </text>
       {track.subtitle && (
         <text
-          x={barX + measureTextWidth(track.title, 12.5) + 12}
+          x={barX}
           y={headerY}
-          fontSize={10.5}
+          fontSize={16.5}
           fill="var(--muted)"
         >
           {track.subtitle}
         </text>
       )}
-      <text x={barX + barW} y={headerY} textAnchor="end" fontSize={11.5} fontWeight={800} fill={pctColor}>
-        {formatTok(track.usedTokens)} / {formatTok(track.totalBudget)} tok ({usedPct}%)
+      <text x={barX + barW} y={headerY - 23} textAnchor="end" fontSize={16.5} fontWeight={800} fill={pctColor}>
+        {isMeasuredTotal
+          ? `合计 ${track.usedTokens} tok`
+          : `${formatTok(track.usedTokens)} / ${formatTok(track.totalBudget)} tok (${usedPct}%)`}
       </text>
 
       {/* Cache Hit Top Bracket */}
@@ -235,10 +238,10 @@ function renderTrack(
             strokeWidth={1.6}
           />
           <text
-            x={barX + cacheW / 2}
+            x={Math.max(barX + 132, barX + cacheW / 2)}
             y={barY - 19}
             textAnchor="middle"
-            fontSize={9.6}
+            fontSize={16.5}
             fontWeight={800}
             fill="var(--green-stroke)"
           >
@@ -294,7 +297,7 @@ function renderTrack(
             x={barX + barW - reserveW / 2}
             y={barY + barH / 2 + 3.5}
             textAnchor="middle"
-            fontSize={9.6}
+            fontSize={16.5}
             fontWeight={700}
             fill="var(--orange-stroke)"
           >
@@ -308,7 +311,7 @@ function renderTrack(
         {placed.map(({ seg, x, w }) => {
           const fill = SEG_FILL[seg.tone];
           const stroke = SEG_STROKE[seg.tone];
-          const label = w > 54 ? truncateText(seg.label, w - 10, 10.2) : '';
+          const label = w > 54 ? truncateText(seg.label, w - 10, 16.5) : '';
           const tokStr = w > 72 ? `${formatTok(seg.tokens)}` : '';
           return (
             <g key={seg.id}>
@@ -340,7 +343,7 @@ function renderTrack(
                   x={x + w / 2}
                   y={tokStr ? barY + barH / 2 - 2 : barY + barH / 2 + 3.5}
                   textAnchor="middle"
-                  fontSize={10.2}
+                  fontSize={16.5}
                   fontWeight={800}
                   fill="var(--ink)"
                   textDecoration={seg.dropped ? 'line-through' : undefined}
@@ -351,9 +354,9 @@ function renderTrack(
               {tokStr && (
                 <text
                   x={x + w / 2}
-                  y={barY + barH / 2 + 13}
+                  y={barY + barH / 2 + 18}
                   textAnchor="middle"
-                  fontSize={9.2}
+                  fontSize={16.5}
                   fontWeight={700}
                   fill="var(--ink-2)"
                 >
@@ -382,7 +385,7 @@ function renderTrack(
             <text
               x={Math.min(barX + barW - 10, cutX + 8)}
               y={barY - 16}
-              fontSize={9.8}
+              fontSize={16.5}
               fontWeight={800}
               fill="var(--rust)"
             >
@@ -487,10 +490,10 @@ export function TokenSlicesSvg({ scene }: TokenSlicesSvgProps) {
                     rx={3}
                     fill={ACCENT_STROKE[b.tone]}
                   />
-                  <text x={bx + 18} y={yPos + 21} fontSize={10.2} fontWeight={700} fill="var(--ink-2)">
+                  <text x={bx + 18} y={yPos + 21} fontSize={16.5} fontWeight={700} fill="var(--ink-2)">
                     {b.label}
                   </text>
-                  <text x={bx + 18} y={yPos + 42} fontSize={15} fontWeight={900} fill="var(--ink)">
+                  <text x={bx + 18} y={yPos + 42} fontSize={16.5} fontWeight={900} fill="var(--ink)">
                     {b.value}
                   </text>
                 </g>

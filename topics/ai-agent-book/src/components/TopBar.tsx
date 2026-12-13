@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import { useRef, type MouseEvent } from 'react';
 import {
   ArrowLeft,
   BookMarked,
@@ -6,6 +6,7 @@ import {
   ExternalLink,
   FileSpreadsheet,
   FlaskConical,
+  Keyboard,
   Menu,
   Moon,
   Search,
@@ -33,6 +34,7 @@ export function TopBar({
   onOpenMobileMenu,
   onGoHome,
 }: TopBarProps) {
+  const help = useRef<HTMLDialogElement>(null);
   return (
     <header className="topbar">
       <div className="topbar-left">
@@ -108,10 +110,10 @@ export function TopBar({
           type="button"
           className="search-trigger"
           onClick={onOpenSearch}
-          aria-label="搜索课程与原书章节"
+          aria-label="全局搜索"
         >
           <Search size={14} />
-          <span className="search-trigger-text">搜索课程、原书与实验…</span>
+          <span className="search-trigger-text">搜索精讲、实验与思考题…</span>
           <kbd className="kbd">⌘K</kbd>
         </button>
 
@@ -124,6 +126,19 @@ export function TopBar({
         >
           {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
         </button>
+
+        <button type="button" className="icon-btn icon-btn--square" title="快捷键帮助"
+          aria-label="快捷键帮助" onClick={() => help.current?.showModal()}>
+          <Keyboard size={16} />
+        </button>
+        <dialog className="shortcut-dialog" ref={help} aria-label="快捷键帮助">
+          <strong>快捷键帮助</strong>
+          <p>← / →　上一步 / 下一步</p>
+          <p>空格　暂停或播放动画</p>
+          <p>R　重放动画</p>
+          <p>Ctrl / ⌘ + K　全局搜索</p>
+          <form method="dialog"><button className="icon-btn">关闭</button></form>
+        </dialog>
 
         <a
           className="icon-btn topbar-ext-link"
