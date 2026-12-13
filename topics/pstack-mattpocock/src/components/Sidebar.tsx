@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check, Eye } from 'lucide-react';
 import type { ChapterSpec } from '../types/course';
 
 interface Props {
@@ -6,6 +6,7 @@ interface Props {
   activeSlug: string;
   activeStepNum: number;
   completedIds: Set<string>;
+  seen: Set<string>;
   totalSteps: number;
   mobileOpen: boolean;
   onSelectStep: (slug: string, stepNum: number) => void;
@@ -17,6 +18,7 @@ export function Sidebar({
   activeSlug,
   activeStepNum,
   completedIds,
+  seen,
   totalSteps,
   mobileOpen,
   onSelectStep,
@@ -29,13 +31,23 @@ export function Sidebar({
     <aside className={`sidebar ${mobileOpen ? 'sidebar--open' : ''}`} aria-label="课程章节导航">
       <div className="sidebar-progress">
         <div className="progress-row">
-          <span>学习进度</span>
+          <span>看过 {seen.size} 步</span>
           <strong>
-            {doneCount} / {totalSteps} · {pct}%
+            已掌握 {doneCount}/{totalSteps} 步
           </strong>
         </div>
         <div className="progress-track">
           <div className="progress-fill" style={{ width: `${pct}%` }} />
+        </div>
+        <div className="rail-dots" aria-label="全站进度">
+          {chapters.flatMap(ch => ch.steps.map(st => (
+            <button key={st.id} type="button"
+              className={`rail-dot ${completedIds.has(st.id) ? 'rail-dot--done' : seen.has(st.id) ? 'rail-dot--seen' : ''}`}
+              aria-current={ch.slug === activeSlug && st.stepNum === activeStepNum ? 'step' : undefined}
+              title={`${ch.number}.${st.stepNum} ${st.shortTitle}`}
+              onClick={() => { onSelectStep(ch.slug, st.stepNum); onCloseMobile(); }}
+            />
+          )))}
         </div>
       </div>
 
@@ -68,10 +80,12 @@ export function Sidebar({
                     {chapter.number}.{step.stepNum}
                   </span>
                   <span>{step.shortTitle}</span>
-                  {isDone && (
-                    <span className="step-nav-check" aria-label="已完成">
+                  {isDone ? (
+                    <span className="step-nav-check" aria-label="已掌握">
                       <Check size={13} strokeWidth={2.5} />
                     </span>
+                  ) : seen.has(step.id) && (
+                    <span className="step-nav-check" aria-label="看过"><Eye size={13} /></span>
                   )}
                 </button>
               );

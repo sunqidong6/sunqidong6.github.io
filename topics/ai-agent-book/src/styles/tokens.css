@@ -13,7 +13,7 @@
   /* Ink & Borders */
   --ink: #1d1b18;
   --ink-2: #35312b;
-  --muted: #6f685f;
+  --muted: #554d44;
   --line: #ddd3c4;
   --line-soft: #e8dfd2;
   --line-strong: #c4b8a8;
@@ -27,7 +27,7 @@
   --blue: #d6e4f7;
   --orange: #fcdcbd;
   --rose: #f6d5d5;
-  --rust: #cc6538;
+  --rust: #9c4322;
 
   /* Strong Accent Strokes */
   --green-stroke: #4c7c32;
@@ -37,17 +37,17 @@
   --rose-stroke: #b94846;
 
   /* Status Colors */
-  --kpi-good: #439c48;
+  --kpi-good: #297133;
   --kpi-warn: #d88f22;
-  --kpi-bad: #d94c45;
+  --kpi-bad: #ad332c;
 
   /* 6 Chapter Accents */
-  --ch-sage: #5d8f42;
-  --ch-blue: #4174b0;
+  --ch-sage: #3e6927;
+  --ch-blue: #315f96;
   --ch-violet: #7852ad;
-  --ch-amber: #c27b27;
-  --ch-coral: #c45448;
-  --ch-teal: #34877a;
+  --ch-amber: #895212;
+  --ch-coral: #a23e36;
+  --ch-teal: #216b61;
 
   /* 2.5D Extrusion Lips & Stage Surfaces */
   --iso-lip-neutral: #dfd4c4;
@@ -86,8 +86,8 @@
   /* Typography & Dimensions */
   --font-mono: 'JetBrains Mono', 'Noto Sans SC', ui-monospace, SFMono-Regular, Menlo, monospace;
   --topbar-h: 54px;
-  --sidebar-w: 296px;
-  --inspector-w: 392px;
+  --sidebar-w: 256px;
+  --inspector-w: 360px;
   --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -105,7 +105,7 @@
 
   --ink: #f0e7d8;
   --ink-2: #dcd2c1;
-  --muted: #a39889;
+  --muted: #c7bbad;
   --line: #363029;
   --line-soft: #2e2923;
   --line-strong: #51483e;
@@ -118,7 +118,9 @@
   --blue: #2c415c;
   --orange: #5a442f;
   --rose: #5a3133;
-  --rust: #e48357;
+  --rust: #f39972;
+  --kpi-good: #98d989;
+  --kpi-bad: #ff9d97;
 
   --green-stroke: #96cb74;
   --violet-stroke: #bda1e8;
@@ -268,7 +270,7 @@ a {
   }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1199px) {
   body {
     overflow: auto;
   }

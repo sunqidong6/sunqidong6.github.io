@@ -11,9 +11,9 @@ export const CHAPTERS_PART_1: ChapterSpec[] = [
       {
         id: 'landscape-1',
         stepNum: 1,
-        title: '双仓全景解剖：122 项资产如何分层组织',
+        title: '两套技能仓库各自解决什么问题？',
         shortTitle: '双仓全景与体量解剖',
-        summary: '两套仓库表面都是 Markdown Skill 集合，但资产结构与重心完全不同：pstack 重在自主编排与护栏原则，mattpocock/skills 重在人机对齐与研发流水线。',
+        summary: 'pstack 把任务拆成可调度的流程和原则，Matt 用可组合的技能对齐需求与实现。',
         explanation: [
           '从最新提交实测：`cursor/plugins/pstack` 包含 59 枚技能（1 个粘性总控 `poteto-mode` + 34 个工作流技能 + 24 条独立 `principle-*` 原子原则），再挂载 22 份 Playbook、2 个专用 Subagent 与 1 套 `benny` 自动化。',
           '`mattpocock/skills` 包含 39 枚技能（Engineering 20、Productivity 7、Misc 4、In-progress 8），并且严格按“谁能调用”一分为二：24 个仅用户可调的编排器，与 15 个模型可自动拉起的可复用纪律。',
@@ -112,9 +112,9 @@ export const CHAPTERS_PART_1: ChapterSpec[] = [
       {
         id: 'landscape-2',
         stepNum: 2,
-        title: '核心哲学冲突：为何一家押注拷问规划，一家说“代码即规范”',
+        title: '先问清楚，还是直接动手？',
         shortTitle: '哲学冲突与边界取舍',
-        summary: 'Matt 把最大失败归因于“需求错位与代码泥球”，因此前置强交互对齐；Poteto 把最大瓶颈归因于“人工阻塞与无验证产出”，因此前置高自主执行与运行实证。',
+        summary: '目标模糊时先澄清决策，验收条件清楚时让 Agent 自主执行并提交证据。',
         explanation: [
           '打开 `mattpocock/skills/README.md`，作者把 AI 编码常见事故拆成 4 项：没理解你要什么、废话太长没有统一词汇、没反馈循环导致代码不工作、写太快导致系统腐化成泥球。对策分别是 `grill-with-docs`、`GLOSSARY.md`、`tdd`/`diagnosing-bugs` 和 `improve-codebase-architecture`。',
           '翻到 `pstack/README.md` 末尾的 “why are there no planning skills?”，Poteto 旗帜鲜明地写道：“personally, i don\'t believe in planning. the best spec is code.” 她的信条是“要快先深”：用 `Never Block on the Human` 让可逆工作直接推进，用 `Prove It Works` 逼 Agent 跑真实产物拿出证据。',
@@ -171,9 +171,9 @@ export const CHAPTERS_PART_1: ChapterSpec[] = [
       {
         id: 'landscape-3',
         stepNum: 3,
-        title: '双入口路由机制：粘性调度器 `/poteto-mode` vs 导航地图 `/ask-matt`',
+        title: '不知道该用哪个技能，从哪里开始？',
         shortTitle: '双入口路由机制对比',
-        summary: '当你不知道该用哪个 Skill 时，两套体系给出的入口体验截然不同：`/poteto-mode` 直接接管执行并动态调度子技能；`/ask-matt` 先帮你认路，把下一跳的决定权交回给你。',
+        summary: '想交给 Agent 调度就用 /poteto-mode，想自己选择下一步就用 /ask-matt。',
         explanation: [
           '在 Cursor 中按 Option+Enter 启用 `/poteto-mode` 自定义模式后，它会每轮常驻上下文。收到任务后先读 24 条原则索引、匹配 22 份 Playbook 之一并把步骤原样抄进 TodoList，再按步骤自动触发 `architect`、`why`、`arena`、`interrogate`、`unslop`。指南甚至明确警告：不要自己在 Prompt 里手写技能串联清单，以免打乱 Playbook 顺序。',
           '反观 `/ask-matt`，它的第一句指令就是“先读真实 `SKILL.md` 再推荐，摘要只做导向”。它把 39 枚技能画成一张交通网：1 条主干道（Idea → Ship）、3 条上匝道（`triage`、`diagnosing-bugs`、`wayfinder`）、1 个保养入口（`improve-codebase-architecture`）、2 个底层词库与 9 个独立工具。',
@@ -239,9 +239,9 @@ export const CHAPTERS_PART_1: ChapterSpec[] = [
       {
         id: 'pstack-1',
         stepNum: 1,
-        title: '粘性总控与 22 份 Playbook 作战地图',
+        title: '22 份任务剧本如何按需加载？',
         shortTitle: '22 份 Playbook 矩阵',
-        summary: 'pstack 不靠冗长系统提示词覆盖所有场景，而是把研发任务拆进 22 份按需加载的短小 Playbook，确保主线程上下文始终聚焦当前战局。',
+        summary: 'poteto-mode 先识别任务类型，只读取匹配的 Playbook 和必要约束。',
         explanation: [
           '所有 22 份剧本集中在 `skills/poteto-mode/playbooks/`，可分为五大阵营：诊断取证（6 份：investigation、bug-fix、perf-issue、hillclimb、runtime-forensics、trace-forensics）、研发变更（4 份：feature、refactoring、prototype、visual-parity）、元技能与评测（2 份：authoring-a-skill、eval）、交付与值守（6 份：opening-a-pr、babysit、shipping、autonomous-run、autopilot-full、autopilot-stack）以及会话卫生（4 份：session-pickup、pause-safely、multi-phase-plan、worktree-cleanup）。',
           '值得细品的是最后一道收敛点：`opening-a-pr.md` 会被几乎所有变更类剧本在收尾调用，统一把改动 rebase 为有序小提交并写一分钟简报式 PR 描述。',
@@ -307,9 +307,9 @@ export const CHAPTERS_PART_1: ChapterSpec[] = [
       {
         id: 'pstack-2',
         stepNum: 2,
-        title: '24 条原子原则：如何用“短语触发器”纠偏而不撑爆上下文',
+        title: '怎样让 24 条原则在关键时刻生效？',
         shortTitle: '24 条原子原则体系',
-        summary: 'pstack 把 24 条工程原则各自做成独立 `principle-*` 技能，只在 `poteto-mode` 里放一行索引；真正触发时必须先读叶文件全文，并在回复里交代“这条原则改变了哪一个具体决策”。',
+        summary: '用短语索引找到相关原则，读完全文再说明它改变了哪个决定。',
         explanation: [
           '这是 pstack 最精巧的上下文压缩设计：你不需要背 24 条原则的全文，也不用在对话里写一整段说教，只要在纠偏时甩出名字——例如“用 Subtract Before You Add，先删旧适配器再设计”或“用 Attack the Premise，连续两次修同一个门禁失败了，先把共同前提写出来实测”。',
           '为了防止模型“嘴上背原则、手下照写旧代码”，`poteto-mode` 定下两条硬规矩：① 只能引用本会话实际读过其 `SKILL.md` 的原则；② 回复里点名原则时，必须紧跟它具体改变了哪个实现选择。没有对应决策的原则引用就是作弊信号。',
@@ -425,9 +425,9 @@ export const CHAPTERS_PART_1: ChapterSpec[] = [
       {
         id: 'pstack-3',
         stepNum: 3,
-        title: '多模型角色配置与 `worker.md` 规则透传协议',
+        title: '如何让子代理遵守同一套规则？',
         shortTitle: '多模型配置与 worker.md',
-        summary: 'pstack 把不同推理强度与不同厂商模型按角色分工，并用一条极硬核的 kickoff 首行协议，解决了“Slash Skill 规则不会自动传给子 Agent”的隐形大坑。',
+        summary: '按任务分配角色和推理强度，在启动指令首行明确要求读取 worker.md。',
         explanation: [
           '运行 `/setup-pstack` 后，pstack 会写入 `~/.cursor/rules/pstack-models.mdc`（Claude Code 适配版写入 `~/.claude/rules/pstack-models.md`），按角色映射模型：代码/文档/判断默认高推理主力、机械批量改写给 `swarm workers` 档、异构评审团（arena / interrogate）固定配多厂商席位，且严格限制特殊高成本模型仅在点名或连败两次后才动用。',
           '更值得学习的是 `poteto-mode/worker.md` 机制：很多人在主会话挂了 Skill，一派子 Agent 风格就全漂移，因为斜杠命令加载的规则不会自动继承到子会话。pstack 强制规定——**启动任何子 Agent 时，kickoff 的第一行必须是 `Read <绝对路径>/worker.md before anything else.`**，且子代理优先走 `subagent_type: "poteto-agent"` 读取完整原则索引。',
@@ -485,9 +485,9 @@ export const CHAPTERS_PART_1: ChapterSpec[] = [
       {
         id: 'pstack-4',
         stepNum: 4,
-        title: '三大硬核工作流：`arena` 赛马嫁接、`interrogate` 实证攻防与 `unslop` 去腔',
+        title: '什么时候需要第二种视角？',
         shortTitle: 'arena、interrogate 与 unslop',
-        summary: '当单次生成容易锁死错误方案、Review 容易流于空泛评论、文案充满 AI 腔时，pstack 用三套高度程序化的工作流逐一击破。',
+        summary: '探索方案用 arena，质疑实现用 interrogate，清理套话用 unslop。',
         explanation: [
           '`/arena` 不只是“让三个模型各写一版挑最好”，而是严谨的六阶段协议：Phase A 拟定 3–6 条可打分 Rubric（考生不可见，仅裁判可见）→ Phase B 同 Prompt 在独立 worktree 并行出稿 → Phase C 派**非主控同厂商的异构只读裁判**按条目打分 → Phase D 选出最易维护的底座 → Phase E **Graft（嫁接）**把落选方案里最亮的 1–2 个点按第一性原理手工融合 → Phase F 完整重验。',
           '`/interrogate` 直接复用 arena 的扇出框架，但把角色改为“红队破壁手”：每个不同厂商对手拿到 diff 与意图后想方设法把它跑崩，**硬规矩是“凡是没有跑出复现命令与真实错误输出的发现一律丢弃”**——风格吐槽、假想风险全砍掉，主控还会重跑命令二次核实。',
@@ -555,9 +555,9 @@ export const CHAPTERS_PART_1: ChapterSpec[] = [
       {
         id: 'matt-1',
         stepNum: 1,
-        title: '调用权分层铁律：User-invoked 编排 vs Model-invoked 纪律',
+        title: '哪些技能可以交给模型主动调用？',
         shortTitle: '调用权二分与组合铁律',
-        summary: 'Matt 用一条极其克制的架构规则防止 Skill 之间失控递归：带流程控制权的 Skill 只能由人触发，可复用的工程纪律与词库才开放给模型自动拉起。',
+        summary: 'Matt 把工作流的启动权留给人，允许模型复用工程纪律与领域词汇。',
         explanation: [
           '在 `mattpocock/skills/README.md` 的 Reference 开头写着全仓最硬的一条边界：User-invoked skills 全部带 `disable-model-invocation: true`，职责是编排（Orchestrate）；Model-invoked skills 既可手动也可由 Agent 自主拉起，职责是承载可复用纪律（Discipline）。',
           '由此导出一条组合铁律：**User-invoked 可以调用 Model-invoked，但绝不调用另一个 User-invoked**。最直观的样板就是 `grill-with-docs/SKILL.md`——全文只有短短 1 行正文：`Call the Skill tool twice, for "grilling" and "domain-modeling".` 零代码重复，纯粹靠组合两个底层原语建成。',
@@ -620,9 +620,9 @@ export const CHAPTERS_PART_1: ChapterSpec[] = [
       {
         id: 'matt-2',
         stepNum: 2,
-        title: '主干道 Idea → Ship：Frontier 拷问、共享词典与垂直切片',
+        title: '怎样把一个想法变成可交付的任务？',
         shortTitle: 'Idea → Ship 主干道',
-        summary: '从灵感到上线，Matt 用四个环环相扣的工件把模糊需求一步步压实：`GLOSSARY.md` → `Spec` → `Tracer-bullet Tickets` → `TDD + Two-axis Review`。',
+        summary: '先统一术语和规格，再切出能独立验证的小任务，逐步实现和审查。',
         explanation: [
           '第一步 `/grill-with-docs` 的秘密武器藏在 `grilling/SKILL.md`：它把问题看成一棵**设计树（Design Tree）**，每轮只问当前前置条件已定、可以立即回答的整个 **Frontier（前沿问题集合）**，且每个问题都附带推荐答案，让你回答“yes”就能快速推进；同时硬规定“**查事实是 Agent 的活，做决定才是人的活**”，查仓库事实直接派新子代理去查，不拿自己能查到的事实打扰人。',
           '第二步伴随拷问实时更新 `GLOSSARY.md`（例如 Matt 仓库自身就明确禁用了含糊的 `backlog`，拆清 `Issue tracker`、`Issue`、`Decision ticket`、`Triage role`）。共享语言不仅减少废话，还让变量、文件命名和跨会话检索一致，直接省掉大量思考 token。',
@@ -680,9 +680,9 @@ export const CHAPTERS_PART_1: ChapterSpec[] = [
       {
         id: 'matt-3',
         stepNum: 3,
-        title: '上下文卫生：Smart Zone 与 Phase Boundaries 五问决策树',
+        title: '何时该清空或交接上下文？',
         shortTitle: 'Phase Boundaries 五问决策树',
-        summary: '什么时候继续聊、什么时候 `/clear`、什么时候 `/compact` 或 `/handoff`？Matt 用“一手源 vs 二手源”信息损耗模型给出严格按顺序判定的 5 问决策树。',
+        summary: '先判断下一阶段能否重新读取一手资料，再决定保留对话、压缩或交接。',
         explanation: [
           '核心概念有两个：第一是 **Smart Zone（~150k tokens）**——即便模型宣称百万上下文，超过大约 150k 后推理锐度也会下滑；第二是 **Primary vs Secondary source**——除 Continue 外，任何压缩或交接都会把完整的原始对话（一手源）变成有损摘要（二手源）。',
           '因此决策必须在**阶段边界（Phase Boundary）**而非做到一半时进行，并且严格自上而下问 5 个问题，**第一个“是”直接胜出**：① 下一阶段要一手推理且 Smart Zone 够用吗 → **Continue**；② 前文探索全可丢弃吗 → **`/clear`**；③ 需要跨工具/跨目录/给同事或中途分叉吗 → **`/handoff`**；④ 任务边界够紧能完全离手跑完吗 → **Subagent**；⑤ 否则才落到底部兜底 → **`/compact`**（带明示焦点指令）。',
@@ -757,9 +757,9 @@ export const CHAPTERS_PART_1: ChapterSpec[] = [
       {
         id: 'matt-4',
         stepNum: 4,
-        title: '迷雾探索与并行落地：`/wayfinder` 决策地图与 `/implement-spec` 任务图',
+        title: '大项目怎样分给多个 Agent 并行做？',
         shortTitle: 'wayfinder 与 implement-spec',
-        summary: '当项目太大、单会话装不下时，Matt 拆成两套图引擎：先用 `/wayfinder` 逐票驱散“战争迷雾”产出决策，再用 `/implement-spec` 按阻塞边前沿并发落地代码。',
+        summary: '用 wayfinder 明确依赖与决策，再让 implement-spec 并行推进没有阻塞的任务。',
         explanation: [
           '`/wayfinder` 是 Matt 仓库里认知密度最高的流程：它**只产出决策，绝不提前动手写产品代码**。在 Issue Tracker 建一张 `wayfinder:map` 低分辨率索引（含 Destination、Decisions so far、Not yet specified 战争迷雾、Out of scope），每个清晰问题建子票并贴 `wayfinder:<type>` 标签（`research` AFK / `prototype` HITL / `grilling` HITL / `task`）。',
           '它的“战争迷雾（Fog of War）”机制极其讲究：能精准说出问题就建票（哪怕被阻塞），说不清的留在 `Not yet specified`，等前沿票解开后再逐步毕业成新票；每会话最多只解 1 张决策票，先认领（Assign）防并发冲突。',

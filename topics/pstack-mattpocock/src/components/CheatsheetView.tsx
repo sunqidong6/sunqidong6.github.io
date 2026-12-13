@@ -1,10 +1,15 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { RichText } from './RichText';
+import { lessonForAsset, matchesAsset } from '../data/assetLessons';
 import type { CatalogEntry } from '../types/course';
 
 interface Props {
   catalog: CatalogEntry[];
   commits: { mattpocock: string; pstack: string };
+  returnLabel: string;
+  initialQuery: string;
+  asset?: string;
   onBackToLearn: () => void;
 }
 
@@ -26,8 +31,8 @@ const INVOCATION_LABELS: Record<CatalogEntry['invocation'], string> = {
   'subagent-type': 'subagent_type',
 };
 
-export function CheatsheetView({ catalog, commits, onBackToLearn }: Props) {
-  const [query, setQuery] = useState('');
+export function CheatsheetView({ catalog, commits, returnLabel, initialQuery, asset, onBackToLearn }: Props) {
+  const [query, setQuery] = useState(initialQuery);
   const [repo, setRepo] = useState<RepoFilter>('all');
   const [kind, setKind] = useState<KindFilter>('all');
 
@@ -38,15 +43,9 @@ export function CheatsheetView({ catalog, commits, onBackToLearn }: Props) {
       if (repo === 'mattpocock' && item.repo !== 'mattpocock') return false;
       if (repo === 'core' && !item.recommendedCore) return false;
       if (kind !== 'all' && item.kind !== kind) return false;
-      if (!q) return true;
-      return (
-        item.name.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q) ||
-        item.bucket.toLowerCase().includes(q) ||
-        item.relPath.toLowerCase().includes(q)
-      );
-    });
-  }, [catalog, query, repo, kind]);
+      return matchesAsset(item, q);
+    }).sort((a, b) => Number(b.id === asset) - Number(a.id === asset));
+  }, [catalog, query, repo, kind, asset]);
 
   return (
     <main className="cheatsheet-page">
@@ -54,13 +53,13 @@ export function CheatsheetView({ catalog, commits, onBackToLearn }: Props) {
         <div className="stage-header">
           <div className="stage-title-wrap">
             <div className="stage-kicker">
-              全量一手法源索引 · pstack@{commits.pstack} × mattpocock/skills@{commits.mattpocock}
+              仓库源码索引 · pstack@{commits.pstack} × mattpocock/skills@{commits.mattpocock}
             </div>
             <h1 className="stage-title">双仓 122 项技能、Playbook 与原子原则速查表</h1>
           </div>
           <button type="button" className="btn-flat" onClick={onBackToLearn}>
             <ArrowLeft size={14} />
-            <span>返回步进工作台</span>
+            <span>返回当前课程步骤 · {returnLabel}</span>
           </button>
         </div>
 
@@ -70,7 +69,13 @@ export function CheatsheetView({ catalog, commits, onBackToLearn }: Props) {
             className="search-input"
             placeholder="按名称、路径或英文描述检索（如 arena / grill / principle / worktree）"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              const value = e.target.value;
+              setQuery(value);
+              const params = new URLSearchParams();
+              if (value) params.set('q', value);
+              history.replaceState(null, '', '#/cheatsheet' + (value ? '?' + params : ''));
+            }}
           />
           {([
             ['all', `全部 (${catalog.length})`],
@@ -114,9 +119,10 @@ export function CheatsheetView({ catalog, commits, onBackToLearn }: Props) {
 
         <div className="catalog-grid">
           {filtered.map((item) => {
+            const lesson = lessonForAsset(item);
             const kMeta = KIND_LABELS[item.kind];
             return (
-              <article key={item.id} className="catalog-card">
+              <article key={item.id} className="catalog-card" data-selected={asset === item.id}>
                 <div className="catalog-card-top">
                   <span className="catalog-name">{item.name}</span>
                   <div className="catalog-badges">
@@ -127,7 +133,9 @@ export function CheatsheetView({ catalog, commits, onBackToLearn }: Props) {
                     {item.recommendedCore && <span className="mini-tag tone-green">推荐基线</span>}
                   </div>
                 </div>
-                <p className="catalog-desc">{item.description || item.relPath}</p>
+                <p className="catalog-desc"><RichText text={item.description || item.relPath} /></p>
+                <code className="asset-path">{item.relPath}</code>
+                <a className="lesson-link" href={lesson.href}>{lesson.label} →</a>
                 <div className="catalog-foot">
                   <span>
                     {item.bucket} · {INVOCATION_LABELS[item.invocation]} · {item.lines} 行

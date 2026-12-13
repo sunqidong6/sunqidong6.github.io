@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useRef, useLayoutEffect } from 'react';
 import {
   BookOpen,
   ChevronLeft,
@@ -19,9 +19,12 @@ import { QuizModal } from './components/QuizModal';
 import { RichText } from './components/RichText';
 import { SearchModal } from './components/SearchModal';
 import { Sidebar } from './components/Sidebar';
-import { StageCanvas } from './components/svg/StageCanvas';
+import { Diagram } from './components/Diagram';
+import { CloseReading } from './components/CloseReading';
+import { DecisionMatrix } from './components/DecisionMatrix';
+import { useProgress } from './utils/useProgress';
 
-const STORAGE_PROGRESS = 'pstack-matt-workbench:progress:v1';
+const LAST_LESSON = 'pstack-matt-workbench:last';
 const STORAGE_THEME = 'pstack-matt-workbench:theme:v1';
 
 interface RouteState {
@@ -30,30 +33,27 @@ interface RouteState {
   stepNum: number;
 }
 
-function parseHash(): RouteState {
-  const raw = window.location.hash.replace(/^#/, '');
-  if (raw === '/cheatsheet') {
-    return { view: 'cheatsheet', slug: CHAPTERS[0].slug, stepNum: 1 };
+function parseHash(previous?: RouteState): RouteState {
+  const path = window.location.hash.split('?')[0];
+  const sheet = path === '#/cheatsheet';
+  let lesson = path;
+  if (sheet) {
+    if (previous) return { ...previous, view: 'cheatsheet' };
+    try { lesson = sessionStorage.getItem(LAST_LESSON) ?? ''; } catch { /* optional */ }
   }
-  const match = raw.match(/^\/learn\/([^/]+)\/(\d+)/);
-  if (match) {
-    const ch = CHAPTERS.find((c) => c.slug === match[1]);
-    if (ch) {
-      const num = Number(match[2]);
-      const st = ch.steps.find((s) => s.stepNum === num);
-      if (st) {
-        return { view: 'learn', slug: ch.slug, stepNum: st.stepNum };
-      }
-    }
-  }
-  return { view: 'learn', slug: CHAPTERS[0].slug, stepNum: 1 };
+  const match = FLAT_STEPS.find(({ chapter, step }) => lesson === `#/learn/${chapter.slug}/${step.stepNum}`);
+  return {
+    view: sheet ? 'cheatsheet' : 'learn',
+    slug: match?.chapter.slug ?? CHAPTERS[0].slug,
+    stepNum: match?.step.stepNum ?? 1,
+  };
 }
 
-function writeHash(next: RouteState) {
-  const target = next.view === 'cheatsheet' ? '#/cheatsheet' : `#/learn/${next.slug}/${next.stepNum}`;
-  if (window.location.hash !== target) {
-    window.location.hash = target;
-  }
+function openSheet(query = '', asset?: string) {
+  const params = new URLSearchParams();
+  if (query) params.set('q', query);
+  if (asset) params.set('asset', asset);
+  window.location.hash = '#/cheatsheet' + (params.size ? '?' + params : '');
 }
 
 export function App() {
@@ -68,15 +68,9 @@ export function App() {
     return 'light';
   });
 
-  const [completedIds, setCompletedIds] = useState<Set<string>>(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_PROGRESS);
-      if (raw) return new Set(JSON.parse(raw) as string[]);
-    } catch {
-      // ignore
-    }
-    return new Set([CHAPTERS[0].steps[0].id]);
-  });
+  const [diagramStep, setDiagramStep] = useState('');
+  const sheetParams = new URLSearchParams(window.location.hash.split('?')[1]);
+  const scroll = useRef({ step: '', y: 0 });
 
   const [paused, setPaused] = useState(false);
   const [replayCount, setReplayCount] = useState(0);
@@ -96,10 +90,13 @@ export function App() {
 
   // Listen to browser hash navigation
   useEffect(() => {
-    const onHash = () => setRoute(parseHash());
+    const onHash = () => {
+      setRoute(previous => parseHash(previous));
+      setMobileMenuOpen(false);
+    };
     window.addEventListener('hashchange', onHash);
     if (!window.location.hash) {
-      writeHash(route);
+      window.location.hash = '#/learn/' + route.slug + '/' + route.stepNum;
     }
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -119,27 +116,34 @@ export function App() {
     [currentStep.id]
   );
 
-  // Mark visited step complete in localStorage
-  useEffect(() => {
-    if (route.view !== 'learn') return;
-    setCompletedIds((prev) => {
-      if (prev.has(currentStep.id)) return prev;
-      const next = new Set(prev);
-      next.add(currentStep.id);
-      try {
-        window.localStorage.setItem(STORAGE_PROGRESS, JSON.stringify([...next]));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }, [currentStep.id, route.view]);
+  const learning = route.view === 'learn';
+  const { seen, mastered, toggleMastered } = useProgress(learning ? currentStep.id : undefined);
+  const nextChapter = CHAPTERS[CHAPTERS.indexOf(currentChapter) + 1];
+  const mode = currentStep.id === 'meta-2' ? '精读模式' : currentStep.id === 'h2h-1' ? '决策练习' : null;
+  const studying = !!mode && diagramStep !== currentStep.id;
+  const isMastered = mastered.has(currentStep.id);
+
+  useLayoutEffect(() => {
+    if (!learning) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    try { sessionStorage.setItem(LAST_LESSON, window.location.hash); } catch { /* optional */ }
+    window.scrollTo(0, scroll.current.step === currentStep.id ? scroll.current.y : 0);
+    return () => {
+      scroll.current = { step: currentStep.id, y: window.scrollY };
+    };
+  }, [learning, currentStep.id]);
+
+  // A late hashchange for the same step must not undo a subsequent pause.
+  useLayoutEffect(() => {
+    setDiagramStep('');
+    setPaused(false);
+  }, [currentStep.id]);
 
   const navigateStep = useCallback((slug: string, stepNum: number) => {
-    const next: RouteState = { view: 'learn', slug, stepNum };
-    setRoute(next);
-    writeHash(next);
-    setPaused(false);
+    setRoute({ view: 'learn', slug, stepNum });
+    window.location.hash = `#/learn/${slug}/${stepNum}`;
   }, []);
 
   const goPrev = useCallback(() => {
@@ -201,9 +205,10 @@ export function App() {
       });
   };
 
-  // Keyboard shortcuts: Left/Right, Space, R, Cmd/Ctrl+K, Escape
-  useEffect(() => {
+  // Update shortcuts in the same commit as the step, before the next key repeat.
+  useLayoutEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((v) => !v);
@@ -219,6 +224,7 @@ export function App() {
       if (tag === 'INPUT' || tag === 'TEXTAREA' || searchOpen || quizOpen || route.view !== 'learn') {
         return;
       }
+      if (e.code === 'Space' && (tag === 'BUTTON' || studying)) return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         goPrev();
@@ -235,7 +241,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [goNext, goPrev, triggerReplay, searchOpen, quizOpen, route.view]);
+  }, [goNext, goPrev, triggerReplay, searchOpen, quizOpen, route.view, studying]);
 
   const stepExcerpts = useMemo(
     () => currentStep.excerptIds.map((id) => EXCERPTS[id]).filter(Boolean),
@@ -243,12 +249,14 @@ export function App() {
   );
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${learning && studying ? 'study-shell' : ''}`}>
       <header className="topbar">
         <div className="topbar-left">
           <button
             type="button"
             className="btn-icon mobile-menu-btn"
+            hidden={!learning}
+            aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label="切换章节目录"
           >
@@ -279,11 +287,7 @@ export function App() {
               role="tab"
               aria-selected={route.view === 'learn'}
               className={`nav-pill ${route.view === 'learn' ? 'nav-pill--active' : ''}`}
-              onClick={() => {
-                const next: RouteState = { ...route, view: 'learn' };
-                setRoute(next);
-                writeHash(next);
-              }}
+              onClick={() => navigateStep(route.slug, route.stepNum)}
             >
               <Layers size={14} />
               <span>步进工作台</span>
@@ -293,11 +297,7 @@ export function App() {
               role="tab"
               aria-selected={route.view === 'cheatsheet'}
               className={`nav-pill ${route.view === 'cheatsheet' ? 'nav-pill--active' : ''}`}
-              onClick={() => {
-                const next: RouteState = { ...route, view: 'cheatsheet' };
-                setRoute(next);
-                writeHash(next);
-              }}
+              onClick={() => openSheet()}
             >
               <BookOpen size={14} />
               <span>全量速查 ({CATALOG.length})</span>
@@ -323,135 +323,140 @@ export function App() {
         </div>
       </header>
 
-      {route.view === 'cheatsheet' ? (
+      {!learning && (
         <CheatsheetView
+          key={window.location.hash}
           catalog={CATALOG}
           commits={STATS.commits}
-          onBackToLearn={() => {
-            const next: RouteState = { ...route, view: 'learn' };
-            setRoute(next);
-            writeHash(next);
-          }}
+          initialQuery={sheetParams.get('q') ?? ''}
+          asset={sheetParams.get('asset') ?? undefined}
+          returnLabel={`${currentChapter.number}.${currentStep.stepNum} ${currentStep.shortTitle}`}
+          onBackToLearn={() => navigateStep(route.slug, route.stepNum)}
         />
-      ) : (
-        <div className="workbench">
-          <Sidebar
-            chapters={CHAPTERS}
-            activeSlug={currentChapter.slug}
-            activeStepNum={currentStep.stepNum}
-            completedIds={completedIds}
-            totalSteps={FLAT_STEPS.length}
-            mobileOpen={mobileMenuOpen}
-            onSelectStep={navigateStep}
-            onCloseMobile={() => setMobileMenuOpen(false)}
-          />
+      )}
+      <div className="workbench" hidden={!learning}>
+        {mobileMenuOpen && <button className="drawer-shade" aria-label="关闭目录" onClick={() => setMobileMenuOpen(false)} />}
+        <Sidebar
+          chapters={CHAPTERS}
+          activeSlug={currentChapter.slug}
+          activeStepNum={currentStep.stepNum}
+          completedIds={mastered}
+          seen={seen}
+          totalSteps={FLAT_STEPS.length}
+          mobileOpen={mobileMenuOpen}
+          onSelectStep={navigateStep}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+        />
 
-          <main className="stage-col">
-            <div className="stage-header">
-              <div className="stage-title-wrap">
-                <div className="stage-kicker">
-                  第 {currentChapter.number} 章 · {currentChapter.title} · {currentChapter.tagline}
-                </div>
-                <h1 className="stage-title">
-                  <RichText text={currentStep.title} />
-                </h1>
+        <main key={currentStep.id} className="stage-col">
+          <div className="stage-header">
+            <div className="stage-title-wrap">
+              <div className="stage-kicker">
+                {currentChapter.number}.{currentStep.stepNum} · {currentChapter.title}
               </div>
-
-              <div className="kpi-strip">
-                {currentStep.kpis.map((kpi, i) => (
-                  <div key={i} className={`kpi-pill tone-${kpi.tone}`}>
-                    <span>{kpi.label}</span>
-                    <strong>{kpi.value}</strong>
-                  </div>
-                ))}
-              </div>
+              <h1 className="stage-title">
+                <RichText text={currentStep.title} />
+              </h1>
+              <p className="stage-answer"><RichText text={currentStep.summary} /></p>
             </div>
 
-            <StageCanvas
-              scene={currentStep.scene}
-              sceneKey={currentStep.id}
-              paused={paused}
-              replayCount={replayCount}
-            />
-
-            <div className="stage-rail" aria-label="步骤与播放控制">
-              <div className="rail-controls">
-                <button
-                  type="button"
-                  className="btn-flat"
-                  onClick={goPrev}
-                  disabled={flatIndex <= 0}
-                  style={{ opacity: flatIndex <= 0 ? 0.45 : 1 }}
-                  title="上一步 (←)"
-                >
-                  <ChevronLeft size={14} />
-                  <span>上一步</span>
-                </button>
-                <button
-                  type="button"
-                  className="btn-icon"
-                  onClick={() => setPaused((p) => !p)}
-                  title={paused ? '继续动效 (Space)' : '暂停动效 (Space)'}
-                  aria-label={paused ? '继续动效' : '暂停动效'}
-                >
-                  {paused ? <Play size={14} /> : <Pause size={14} />}
-                </button>
-                <button
-                  type="button"
-                  className="btn-icon"
-                  onClick={triggerReplay}
-                  title="重放本步 (R)"
-                  aria-label="重放本步"
-                >
-                  <RotateCcw size={14} />
+            {mode && (
+              <div className="mode-switch" role="group" aria-label="呈现方式">
+                <button type="button" aria-pressed={studying} onClick={() => setDiagramStep('')}>{mode}</button>
+                <button type="button" aria-pressed={!studying} onClick={() => setDiagramStep(currentStep.id)}>
+                  {currentStep.id === 'meta-2' ? '全貌图解' : '双轨图解'}
                 </button>
               </div>
+            )}
+          </div>
 
-              <div className="rail-dots" role="navigation" aria-label="全局步骤轨">
-                {FLAT_STEPS.map((entry, idx) => {
-                  const isActive = idx === flatIndex;
-                  const isDone = completedIds.has(entry.step.id);
-                  return (
-                    <button
-                      key={entry.step.id}
-                      type="button"
-                      className={`rail-dot ${isActive ? 'rail-dot--active' : isDone ? 'rail-dot--done' : ''}`}
-                      title={`${entry.chapter.number}.${entry.step.stepNum} ${entry.step.shortTitle}`}
-                      onClick={() => navigateStep(entry.chapter.slug, entry.step.stepNum)}
-                    />
-                  );
-                })}
-              </div>
-
-              <div className="rail-controls">
-                <span className="rail-counter">
-                  {flatIndex + 1} / {FLAT_STEPS.length}
-                </span>
-                <button
-                  type="button"
-                  className="btn-flat"
-                  onClick={goNext}
-                  disabled={flatIndex >= FLAT_STEPS.length - 1}
-                  style={{ opacity: flatIndex >= FLAT_STEPS.length - 1 ? 0.45 : 1 }}
-                  title="下一步 (→)"
-                >
-                  <span>下一步</span>
-                  <ChevronRight size={14} />
-                </button>
-              </div>
+          {mode && (
+            <div hidden={!studying}>
+              {currentStep.id === 'meta-2' ? <CloseReading /> : <DecisionMatrix />}
             </div>
-          </main>
+          )}
+          {!studying && (
+            <Diagram scene={currentStep.scene} sceneKey={currentStep.id}
+              paused={paused || !learning} replayCount={replayCount} />
+          )}
 
+          <div className="stage-rail" aria-label="步骤与播放控制">
+            <div className="rail-controls">
+              <button
+                type="button"
+                className="btn-flat"
+                onClick={goPrev}
+                disabled={flatIndex <= 0}
+                style={{ opacity: flatIndex <= 0 ? 0.45 : 1 }}
+                title="上一步 (←)"
+              >
+                <ChevronLeft size={14} />
+                <span>上一步</span>
+              </button>
+              {!studying && (
+                <>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    onClick={() => setPaused((p) => !p)}
+                    title={paused ? '继续动效 (Space)' : '暂停动效 (Space)'}
+                    aria-label={paused ? '继续动效' : '暂停动效'}
+                  >
+                    {paused ? <Play size={14} /> : <Pause size={14} />}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    onClick={triggerReplay}
+                    title="重放本步 (R)"
+                    aria-label="重放本步"
+                  >
+                    <RotateCcw size={14} />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="rail-position">
+              本章 {currentStep.stepNum}/{currentChapter.steps.length} · {nextChapter ? (
+                <button type="button" onClick={() => navigateStep(nextChapter.slug, 1)}>下一章：{nextChapter.title}</button>
+              ) : '最后一章'}
+            </div>
+            <div className="rail-controls">
+              <button className="btn-flat mastery" type="button" aria-pressed={isMastered} onClick={toggleMastered}>
+                {isMastered ? '✓ 已掌握' : '标记掌握'}
+              </button>
+              <button
+                type="button"
+                className="btn-flat"
+                onClick={goNext}
+                disabled={flatIndex >= FLAT_STEPS.length - 1}
+                style={{ opacity: flatIndex >= FLAT_STEPS.length - 1 ? 0.45 : 1 }}
+                title="下一步 (→)"
+              >
+                <span>下一步</span>
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        </main>
+
+        {studying ? (
+          <button className="btn-flat study-quiz" type="button" onClick={() => setQuizOpen(true)}>
+            场景应用自测（{QUIZZES.length} 题）
+          </button>
+        ) : (
           <InspectorPanel
+            key={`inspector-${currentStep.id}`}
             chapter={currentChapter}
             step={currentStep}
             excerpts={stepExcerpts}
-            completedIds={completedIds}
+            completedIds={mastered}
             quizCount={QUIZZES.length}
             onOpenQuiz={() => setQuizOpen(true)}
           />
-        </div>
-      )}
+        )}
+      </div>
 
       <SearchModal
         open={searchOpen}
@@ -459,11 +464,7 @@ export function App() {
         catalog={CATALOG}
         onClose={() => setSearchOpen(false)}
         onJumpStep={navigateStep}
-        onJumpCheatsheet={() => {
-          const next: RouteState = { ...route, view: 'cheatsheet' };
-          setRoute(next);
-          writeHash(next);
-        }}
+        onJumpCheatsheet={openSheet}
       />
 
       <QuizModal open={quizOpen} questions={QUIZZES} onClose={() => setQuizOpen(false)} />

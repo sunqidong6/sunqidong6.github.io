@@ -207,7 +207,7 @@ export function BookReaderView({
           <div className="sidebar-title-wrap">
             <span className="sidebar-kicker">ORIGINAL BOOK · {BOOK_STATS.version}</span>
             <span className="sidebar-heading">
-              全书 10 章 · {BOOK_STATS.figures} 原图 · {BOOK_STATS.quizzes} 题
+              全书 10 章 · {BOOK_STATS.figures} 张修订配图 · {BOOK_STATS.quizzes} 题
             </span>
           </div>
         </div>

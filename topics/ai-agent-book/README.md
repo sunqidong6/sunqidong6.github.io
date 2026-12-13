@@ -49,7 +49,7 @@ node scripts/sync-book.mjs /path/to/ai-agent-book
 AGENT_BOOK_SRC=/path/to/ai-agent-book node scripts/sync-book.mjs
 ```
 
-同步脚本会递归复制上游 `book/images/`（包含章节实际引用的 `revised/` 修订配图子目录），避免只复制根目录原图而导致 `images/revised/...` 断图。
+同步脚本只复制上游 `book/images/revised/` 目录，保留整套 115 张修订图。正文使用其中 114 张。同步时按章节引用去重统计，遇到缺图或其他目录的配图会报错。
 
 ## 技术特点
 

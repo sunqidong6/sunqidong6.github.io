@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { stepKey, useProgress } from './utils/useProgress';
 import { X } from 'lucide-react';
 import { BOOK_CHAPTERS_META } from './data/bookManifest';
 import { CHEATSHEET_SECTIONS } from './data/cheatsheet';
@@ -30,7 +31,6 @@ interface RouteState {
 }
 
 const STORAGE_THEME = 'agent-book-viz-theme';
-const STORAGE_DONE = 'agent-book-viz-completed';
 
 function getInitialTheme(): Theme {
   if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark') {
@@ -42,20 +42,6 @@ function getInitialTheme(): Theme {
     // ignore
   }
   return 'light';
-}
-
-function loadCompleted(): Set<string> {
-  try {
-    const raw = localStorage.getItem(STORAGE_DONE);
-    if (!raw) return new Set();
-    const parsed: unknown = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return new Set(parsed.filter((x): x is string => typeof x === 'string'));
-    }
-  } catch {
-    // ignore
-  }
-  return new Set();
 }
 
 function parseHash(hash: string): RouteState {
@@ -143,7 +129,6 @@ export function App() {
     stepIndex: route.mode === 'learn' ? route.stepIndex : 0,
   });
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
-  const [completed, setCompleted] = useState<Set<string>>(loadCompleted);
   const [isPlaying, setIsPlaying] = useState(true);
   const [replayKey, setReplayKey] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -194,22 +179,12 @@ export function App() {
   const currentChapter = currentLesson ? getChapterForLesson(currentLesson) : undefined;
   const nextLesson = currentLesson ? getNextLesson(currentLesson.slug) : undefined;
 
+  const id = stepKey(currentLesson.slug, currentStep.stepNumber);
+  const { seen, mastered, toggleMastered } = useProgress(route.mode === 'learn' ? id : undefined);
+
   useEffect(() => {
-    if (route.mode !== 'learn' || !currentLesson) return;
-    if (safeStepIdx === currentLesson.steps.length - 1) {
-      setCompleted((prev) => {
-        if (prev.has(currentLesson.slug)) return prev;
-        const next = new Set(prev);
-        next.add(currentLesson.slug);
-        try {
-          localStorage.setItem(STORAGE_DONE, JSON.stringify([...next]));
-        } catch {
-          // ignore
-        }
-        return next;
-      });
-    }
-  }, [route.mode, currentLesson, safeStepIdx]);
+    if (route.mode === 'learn') window.scrollTo(0, 0);
+  }, [route.mode, id]);
 
   const applyTheme = useCallback((nextTheme: Theme) => {
     if (nextTheme === 'dark') {
@@ -314,8 +289,10 @@ export function App() {
   const handleNextStep = useCallback(() => {
     if (currentLesson && safeStepIdx < currentLesson.steps.length - 1) {
       handleSelectStep(safeStepIdx + 1);
+    } else if (nextLesson) {
+      handleSelectLesson(nextLesson.slug);
     }
-  }, [currentLesson, safeStepIdx, handleSelectStep]);
+  }, [currentLesson, safeStepIdx, handleSelectStep, nextLesson, handleSelectLesson]);
 
   const handleReplay = useCallback(() => {
     setIsPlaying(true);
@@ -373,6 +350,7 @@ export function App() {
       const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
+      if (e.key === ' ' && tag === 'button') return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         handlePrevStep();
@@ -444,7 +422,8 @@ export function App() {
           <Sidebar
             chapters={CHAPTERS}
             activeLessonSlug={currentLesson.slug}
-            completedLessons={completed}
+            seen={seen}
+            mastered={mastered}
             totalLessons={ALL_LESSONS.length}
             collapsed={sidebarCollapsed}
             onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
@@ -463,12 +442,17 @@ export function App() {
             canNext={safeStepIdx < currentLesson.steps.length - 1}
             onTogglePlay={() => setIsPlaying((p) => !p)}
             onReplay={handleReplay}
-            onSelectStep={handleSelectStep}
+            nextLesson={nextLesson}
+            onGoNextLesson={() => nextLesson && handleSelectLesson(nextLesson.slug)}
+            mastered={mastered.has(id)}
+            onToggleMastered={toggleMastered}
             onPrevStep={handlePrevStep}
             onNextStep={handleNextStep}
           />
 
           <InspectorPanel
+            key={id}
+            mastered={mastered}
             lesson={currentLesson}
             step={currentStep}
             stepIndex={safeStepIdx}
@@ -503,7 +487,8 @@ export function App() {
             <Sidebar
               chapters={CHAPTERS}
               activeLessonSlug={currentLesson?.slug ?? ''}
-              completedLessons={completed}
+              seen={seen}
+              mastered={mastered}
               totalLessons={ALL_LESSONS.length}
               collapsed={false}
               onToggleCollapse={() => setMobileMenuOpen(false)}

@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { ChapterColor, Lesson, LessonStep } from '../types/lesson';
+import { SceneOutline } from './stage/SceneOutline';
 import { STAGE_MAX_ZOOM, STAGE_MIN_ZOOM, StageCanvas } from './stage/StageCanvas';
 
 interface StagePanelProps {
@@ -26,7 +27,10 @@ interface StagePanelProps {
   canNext: boolean;
   onTogglePlay: () => void;
   onReplay: () => void;
-  onSelectStep: (idx: number) => void;
+  nextLesson?: Lesson;
+  onGoNextLesson: () => void;
+  mastered: boolean;
+  onToggleMastered: () => void;
   onPrevStep: () => void;
   onNextStep: () => void;
 }
@@ -43,10 +47,14 @@ export function StagePanel({
   canNext,
   onTogglePlay,
   onReplay,
-  onSelectStep,
+  nextLesson,
+  onGoNextLesson,
+  mastered,
+  onToggleMastered,
   onPrevStep,
   onNextStep,
 }: StagePanelProps) {
+  const [showDiagram, setShowDiagram] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
 
@@ -114,7 +122,11 @@ export function StagePanel({
       </div>
 
       {/* 3. Main Interactive Blueprint Card */}
-      <div className="stage-card">
+      <button type="button" className="diagram-switch" aria-pressed={showDiagram} onClick={() => setShowDiagram(v => !v)}>
+        {showDiagram ? '查看节点列表' : '查看动态图解'} · {step.shortLabel}
+      </button>
+      {!showDiagram && <SceneOutline scene={step.scene} />}
+      <div className={`stage-card ${showDiagram ? 'stage-card--visible' : ''}`}>
         <div className="stage-hud">
           <div className="stage-scene-title">
             <span>{step.scene.title ?? step.title}</span>
@@ -200,55 +212,22 @@ export function StagePanel({
       {/* 4. Bottom Step Timeline Rail */}
       <nav className="step-rail" aria-label="本课步骤导航">
         <div className="step-rail-top">
-          <span className="step-rail-kicker">本课步骤 · IN THIS LESSON</span>
+          <div className="lesson-position">
+            本课 {stepIndex + 1}/{totalSteps} · {nextLesson ? (
+              <button type="button" onClick={onGoNextLesson}>下一课：{nextLesson.title}</button>
+            ) : '全书最后一课'}
+          </div>
           <div className="step-rail-nav">
-            <button
-              type="button"
-              className="step-nav-btn"
-              onClick={onPrevStep}
-              disabled={!canPrev}
-              aria-label="上一步"
-            >
-              <ChevronLeft size={14} />
+            <button type="button" className="step-nav-btn" onClick={onPrevStep} disabled={!canPrev} aria-label="上一步">
+              <ChevronLeft size={15} /> 上一步
             </button>
-            <span className="step-counter-pill">
-              步骤 {stepIndex + 1} / {totalSteps}
-            </span>
-            <button
-              type="button"
-              className="step-nav-btn"
-              onClick={onNextStep}
-              disabled={!canNext}
-              aria-label="下一步"
-            >
-              <ChevronRight size={14} />
+            <button type="button" className="step-nav-btn" aria-pressed={mastered} onClick={onToggleMastered}>
+              {mastered ? '✓ 已掌握' : '标记掌握'}
+            </button>
+            <button type="button" className="step-nav-btn" onClick={onNextStep} disabled={!canNext && !nextLesson}>
+              {canNext || !nextLesson ? '下一步' : '下一课'} <ChevronRight size={15} />
             </button>
           </div>
-        </div>
-
-        <div className="timeline-track">
-          {lesson.steps.map((s, idx) => {
-            const isActive = idx === stepIndex;
-            const isDone = idx < stepIndex;
-            return (
-              <button
-                key={s.stepNumber}
-                type="button"
-                className={[
-                  'timeline-node',
-                  isActive ? 'timeline-node--active' : '',
-                  isDone ? 'timeline-node--done' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                onClick={() => onSelectStep(idx)}
-                aria-current={isActive ? 'step' : undefined}
-              >
-                <span className="timeline-circle">{s.stepNumber}</span>
-                <span className="timeline-label">{s.shortLabel}</span>
-              </button>
-            );
-          })}
         </div>
       </nav>
     </section>

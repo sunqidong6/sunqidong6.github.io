@@ -86,6 +86,7 @@ export function StageCanvas({
     const el = containerRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey && window.matchMedia('(max-width: 1199px)').matches) return;
       e.preventDefault();
       const currZoom = zoomRef.current;
       const currPan = panRef.current;
@@ -114,7 +115,7 @@ export function StageCanvas({
   }, [onZoomChange, onPanChange]);
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || e.pointerType === 'touch') return;
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
       pointerId: e.pointerId,
@@ -173,7 +174,7 @@ export function StageCanvas({
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       onDoubleClick={onResetView}
-      title="滚轮缩放，拖拽平移，双击重置视图"
+      title="Ctrl + 滚轮缩放，拖拽平移，双击重置视图"
     >
       <div
         key={`${animKey}-${replayKey}`}

@@ -35,11 +35,9 @@ const OUT_IMG = path.join(OUT_DIR, 'images');
 fs.mkdirSync(OUT_CH, { recursive: true });
 fs.mkdirSync(OUT_IMG, { recursive: true });
 
-// 1. Copy all original book images, preserving the upstream directory layout.
-//    Chapter Markdown references "images/revised/<file>", so the revised/
-//    subdirectory MUST be copied recursively. A top-level-only copy flattens the
-//    root originals into images/ and silently drops revised/, which breaks every
-//    "images/revised/..." figure at runtime.
+// 1. Keep the revised edition together (including figures not yet linked).
+const revised = path.join(SRC, 'book', 'images', 'revised');
+if (!fs.existsSync(revised)) throw new Error('Missing book/images/revised');
 const IMAGE_EXT = /\.(svg|png|jpg|jpeg|webp|gif)$/i;
 let imgCount = 0;
 function copyImagesRecursive(srcDir, destDir) {
@@ -57,7 +55,7 @@ function copyImagesRecursive(srcDir, destDir) {
     }
   }
 }
-copyImagesRecursive(path.join(SRC, 'book', 'images'), OUT_IMG);
+copyImagesRecursive(revised, path.join(OUT_IMG, 'revised'));
 
 // 2. Parse all 12 book markdown docs (intro + ch1..10 + afterword)
 const BOOK_DOCS = [
@@ -118,11 +116,19 @@ function parseBookMarkdown(md) {
 }
 
 const bookChaptersMeta = [];
+const referencedFigures = new Set();
 
 for (const doc of BOOK_DOCS) {
   const fullPath = path.join(SRC, 'book', doc.file);
   if (!fs.existsSync(fullPath)) continue;
   const raw = fs.readFileSync(fullPath, 'utf8');
+  for (const [, src] of raw.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
+    const file = src.replace(/^\.\//, '');
+    if (!file.startsWith('images/revised/') || !fs.existsSync(path.join(SRC, 'book', file))) {
+      throw new Error('Missing or unexpected figure in ' + doc.file + ' — ' + file);
+    }
+    referencedFigures.add(file);
+  }
   const parsed = parseBookMarkdown(raw);
 
   fs.writeFileSync(
@@ -347,7 +353,7 @@ export interface RealKvBenchmark {
 export const BOOK_STATS = {
   version: 'v3.0 中文教学修订版',
   chapters: 10,
-  figures: ${imgCount},
+  figures: ${referencedFigures.size},
   quizzes: ${totalQuizCount},
   experiments: ${experiments.length},
 } as const;

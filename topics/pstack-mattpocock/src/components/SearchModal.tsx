@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ExternalLink, Search, X } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
+import { matchesAsset } from '../data/assetLessons';
+import { EXCERPTS } from '../data/course';
 import type { CatalogEntry, ChapterSpec } from '../types/course';
 
 interface Props {
@@ -8,7 +10,7 @@ interface Props {
   catalog: CatalogEntry[];
   onClose: () => void;
   onJumpStep: (slug: string, stepNum: number) => void;
-  onJumpCheatsheet: () => void;
+  onJumpCheatsheet: (query: string, asset?: string) => void;
 }
 
 export function SearchModal({ open, chapters, catalog, onClose, onJumpStep, onJumpCheatsheet }: Props) {
@@ -27,7 +29,8 @@ export function SearchModal({ open, chapters, catalog, onClose, onJumpStep, onJu
     const stepMatches: { slug: string; stepNum: number; label: string; sub: string }[] = [];
     for (const ch of chapters) {
       for (const st of ch.steps) {
-        const hay = `${ch.title} ${st.title} ${st.summary} ${st.takeaway} ${st.explanation.join(' ')}`.toLowerCase();
+        const paths = st.excerptIds.map(id => EXCERPTS[id]?.relPath).join(' ');
+        const hay = `${ch.title} ${st.shortTitle} ${st.title} ${paths} ${st.summary} ${st.takeaway} ${st.explanation.join(' ')}`.toLowerCase();
         if (!term || hay.includes(term)) {
           stepMatches.push({
             slug: ch.slug,
@@ -41,12 +44,7 @@ export function SearchModal({ open, chapters, catalog, onClose, onJumpStep, onJu
 
     const catMatches = term
       ? catalog
-          .filter(
-            (c) =>
-              c.name.toLowerCase().includes(term) ||
-              c.description.toLowerCase().includes(term) ||
-              c.bucket.toLowerCase().includes(term)
-          )
+          .filter(c => matchesAsset(c, term))
           .slice(0, 10)
       : [];
 
@@ -66,13 +64,12 @@ export function SearchModal({ open, chapters, catalog, onClose, onJumpStep, onJu
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="搜索课程步骤、技能名、Playbook 或原则关键词..."
+              placeholder="搜索课程、文件路径或技能…"
               style={{
                 border: 'none',
                 background: 'transparent',
                 width: '100%',
-                fontSize: 13,
-                outline: 'none',
+                fontSize: 16,
               }}
             />
           </div>
@@ -96,8 +93,8 @@ export function SearchModal({ open, chapters, catalog, onClose, onJumpStep, onJu
                 onClose();
               }}
             >
-              <strong style={{ fontSize: 12.5 }}>{m.label}</strong>
-              <span style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>{m.sub}</span>
+              <strong style={{ fontSize: 14 }}>{m.label}</strong>
+              <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>{m.sub}</span>
             </button>
           ))}
 
@@ -109,7 +106,7 @@ export function SearchModal({ open, chapters, catalog, onClose, onJumpStep, onJu
                   type="button"
                   className="canvas-mini-btn"
                   onClick={() => {
-                    onJumpCheatsheet();
+                    onJumpCheatsheet(q.trim());
                     onClose();
                   }}
                 >
@@ -117,22 +114,20 @@ export function SearchModal({ open, chapters, catalog, onClose, onJumpStep, onJu
                 </button>
               </div>
               {results.catMatches.map((c) => (
-                <a
+                <button
+                  type="button"
                   key={c.id}
-                  href={c.url}
-                  target="_blank"
-                  rel="noreferrer"
+                  onClick={() => { onJumpCheatsheet(q.trim(), c.id); onClose(); }}
                   className="search-result-btn"
-                  style={{ color: 'inherit', textDecoration: 'none' }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                    <strong style={{ fontSize: 12.5 }}>
+                    <strong style={{ fontSize: 14 }}>
                       {c.name} · <span style={{ color: 'var(--ink-muted)', fontWeight: 500 }}>{c.repo}/{c.bucket}</span>
                     </strong>
-                    <ExternalLink size={12} color="var(--ink-faint)" />
+                    <ArrowRight size={12} color="var(--ink-faint)" />
                   </div>
-                  <span style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>{c.description}</span>
-                </a>
+                  <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>{c.relPath}</span>
+                </button>
               ))}
             </>
           )}

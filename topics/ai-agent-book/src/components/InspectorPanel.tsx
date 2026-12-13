@@ -16,6 +16,7 @@ import {
   Sparkles,
   Square,
 } from 'lucide-react';
+import { stepKey } from '../utils/useProgress';
 import { LESSON_TO_BOOK_MAP } from '../data/bookManifest';
 import type { Lesson, LessonStep, StepBadge } from '../types/lesson';
 import { renderRichText } from '../utils/richText';
@@ -30,6 +31,7 @@ const BADGE_LABELS: Record<StepBadge, string> = {
 
 interface InspectorPanelProps {
   lesson: Lesson;
+  mastered: Set<string>;
   step: LessonStep;
   stepIndex: number;
   totalSteps: number;
@@ -46,6 +48,7 @@ interface InspectorPanelProps {
 
 export function InspectorPanel({
   lesson,
+  mastered,
   step,
   stepIndex,
   totalSteps,
@@ -80,7 +83,7 @@ export function InspectorPanel({
   };
 
   const completedObjCount = lesson.objectives.filter(
-    (obj) => step.stepNumber >= obj.completedAtStep,
+    (obj) => mastered.has(stepKey(lesson.slug, obj.completedAtStep)),
   ).length;
 
   return (
@@ -107,7 +110,7 @@ export function InspectorPanel({
               className={[
                 'step-segment',
                 idx === stepIndex ? 'step-segment--active' : '',
-                idx < stepIndex ? 'step-segment--done' : '',
+                mastered.has(stepKey(lesson.slug, s.stepNumber)) ? 'step-segment--done' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
@@ -278,7 +281,7 @@ export function InspectorPanel({
           {objectivesOpen && (
             <div className="objectives-list">
               {lesson.objectives.map((obj) => {
-                const done = step.stepNumber >= obj.completedAtStep;
+                const done = mastered.has(stepKey(lesson.slug, obj.completedAtStep));
                 return (
                   <div
                     key={obj.id}

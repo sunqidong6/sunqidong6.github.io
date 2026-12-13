@@ -50,11 +50,12 @@ export function StageCanvas({ scene, sceneKey, paused, replayCount }: Props) {
     }
   }, [paused, sceneKey, replayCount]);
 
-  // Non-passive wheel listener for cursor-anchored exponential zoom (0.7x - 1.8x)
+  // Leave ordinary scrolling to the page when the inspector is below the canvas.
   useEffect(() => {
     const el = frameRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey && matchMedia('(max-width: 1159px)').matches && !el.closest('dialog')) return;
       e.preventDefault();
       const rect = el.getBoundingClientRect();
       const cx = e.clientX - rect.left - rect.width / 2;
@@ -62,7 +63,7 @@ export function StageCanvas({ scene, sceneKey, paused, replayCount }: Props) {
       const factor = Math.exp(-e.deltaY * 0.0014);
 
       setScale((prevScale) => {
-        const nextScale = Math.min(1.8, Math.max(0.7, prevScale * factor));
+        const nextScale = Math.min(4, Math.max(0.7, prevScale * factor));
         const ratio = nextScale / prevScale;
         setOffset((prev) => ({
           x: cx - (cx - prev.x) * ratio,
@@ -76,6 +77,7 @@ export function StageCanvas({ scene, sceneKey, paused, replayCount }: Props) {
   }, []);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'touch' && !e.currentTarget.closest('dialog')) return;
     const target = e.target as HTMLElement;
     if (target.closest('button') || target.closest('.svg-clickable') || target.closest('.stage-node-toast')) {
       return;
@@ -108,7 +110,7 @@ export function StageCanvas({ scene, sceneKey, paused, replayCount }: Props) {
   };
 
   const zoomStep = (delta: number) => {
-    setScale((prev) => Math.min(1.8, Math.max(0.7, Number((prev + delta).toFixed(2)))));
+    setScale((prev) => Math.min(4, Math.max(0.7, Number((prev + delta).toFixed(2)))));
   };
 
   const onSelectNode = (id: string, title: string, detail?: string) => {
@@ -120,13 +122,13 @@ export function StageCanvas({ scene, sceneKey, paused, replayCount }: Props) {
       <div className="stage-fig-tag">{scene.figId}</div>
 
       <div className="stage-secondary-controls" aria-label="画布缩放控件">
-        <button type="button" className="canvas-mini-btn" onClick={() => zoomStep(-0.15)} title="缩小">
+        <button type="button" className="canvas-mini-btn" onClick={() => zoomStep(-0.5)} title="缩小">
           <Minus size={13} />
         </button>
         <button type="button" className="canvas-mini-btn" onClick={resetView} title="双击画布亦可复位">
           {Math.round(scale * 100)}%
         </button>
-        <button type="button" className="canvas-mini-btn" onClick={() => zoomStep(0.15)} title="放大">
+        <button type="button" className="canvas-mini-btn" onClick={() => zoomStep(0.5)} title="放大">
           <Plus size={13} />
         </button>
         <button type="button" className="canvas-mini-btn" onClick={resetView} title="复位视图">

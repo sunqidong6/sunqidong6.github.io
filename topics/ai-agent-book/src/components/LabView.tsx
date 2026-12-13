@@ -635,7 +635,7 @@ export function LabView({ initialChapterFilter = 0, onOpenBookChapter }: LabView
           <div className="cheatsheet-hero-top">
             <div>
               <div className="cheatsheet-kicker">
-                INTERACTIVE PLAYGROUNDS &amp; {experiments.length || 141} COMPANION EXPERIMENTS
+                INTERACTIVE PLAYGROUNDS &amp; {experiments.length || '…'} COMPANION EXPERIMENTS
               </div>
               <h1 className="cheatsheet-h1">互动机制实验台 &amp; 原书配套实验档案</h1>
               <p className="cheatsheet-lead">

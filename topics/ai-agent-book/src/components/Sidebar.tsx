@@ -8,12 +8,14 @@ import {
   PanelLeftOpen,
   PlayCircle,
 } from 'lucide-react';
+import { stepKey, stepCount } from '../utils/useProgress';
 import type { Chapter } from '../types/lesson';
 
 interface SidebarProps {
   chapters: Chapter[];
   activeLessonSlug: string;
-  completedLessons: Set<string>;
+  seen: Set<string>;
+  mastered: Set<string>;
   totalLessons: number;
   collapsed: boolean;
   onToggleCollapse: () => void;
@@ -23,7 +25,8 @@ interface SidebarProps {
 export function Sidebar({
   chapters,
   activeLessonSlug,
-  completedLessons,
+  seen,
+  mastered,
   totalLessons,
   collapsed,
   onToggleCollapse,
@@ -58,8 +61,7 @@ export function Sidebar({
     );
   }
 
-  const doneCount = completedLessons.size;
-  const pct = totalLessons > 0 ? Math.round((doneCount / totalLessons) * 100) : 0;
+  const pct = Math.round((mastered.size / stepCount) * 100);
 
   return (
     <aside className="sidebar" aria-label="课程目录">
@@ -108,7 +110,8 @@ export function Sidebar({
                 <div className="chapter-lessons">
                   {chapter.lessons.map((lesson) => {
                     const isActive = lesson.slug === activeLessonSlug;
-                    const isDone = completedLessons.has(lesson.slug);
+                    const ids = lesson.steps.map(s => stepKey(lesson.slug, s.stepNumber));
+                    const isDone = ids.every(id => mastered.has(id));
                     return (
                       <button
                         key={lesson.id}
@@ -136,7 +139,7 @@ export function Sidebar({
                           <div className="lesson-item-meta">
                             <span>{lesson.bookRef}</span>
                             <span>·</span>
-                            <span>{lesson.steps.length} 步</span>
+                            <span>看过 {ids.filter(id => seen.has(id)).length}/{ids.length}</span>
                             <span>·</span>
                             <span>{lesson.level}</span>
                           </div>
@@ -153,9 +156,9 @@ export function Sidebar({
 
       <div className="sidebar-footer">
         <div className="progress-row">
-          <span>学习进度</span>
+          <span>看过 {seen.size} 步</span>
           <span>
-            {doneCount} / {totalLessons} ({pct}%)
+            已掌握 {mastered.size}/{stepCount} 步
           </span>
         </div>
         <div

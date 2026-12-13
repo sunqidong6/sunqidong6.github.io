@@ -496,7 +496,16 @@
   flex-direction: column;
 }
 
-@media (max-width: 1080px) {
+/* Reserve the canvas before showing both side panels. */
+@media (min-width: 1200px) and (max-width: 1419px) {
+  .workbench, .workbench--sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr) var(--inspector-w);
+  }
+  .workbench > .sidebar { display: none; }
+  .mobile-menu-btn { display: inline-flex; }
+}
+
+@media (max-width: 1199px) {
   .app-shell {
     height: auto;
     min-height: 100%;
@@ -601,7 +610,8 @@
 
   .mode-tab {
     flex-shrink: 0;
-    padding: 4px 9px;
+    padding: 6px 5px;
+    gap: 4px;
   }
 
   /* Search collapses to an icon button and the ⌘K hint is hidden. */

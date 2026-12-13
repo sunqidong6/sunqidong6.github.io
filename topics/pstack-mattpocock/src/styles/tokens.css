@@ -7,8 +7,8 @@
   --edge-soft: rgba(70, 65, 59, 0.22);
   --edge-faint: rgba(70, 65, 59, 0.12);
   --ink: #2c2824;
-  --ink-muted: #655d54;
-  --ink-faint: #8b8175;
+  --ink-muted: #544b42;
+  --ink-faint: #635a50;
   --dot-grid: rgba(70, 65, 59, 0.14);
   --pop-shadow: 1.5px 2.5px 0 var(--edge);
   --pop-shadow-sm: 1px 1.5px 0 var(--edge);
@@ -53,8 +53,8 @@
   --edge-soft: rgba(201, 191, 178, 0.24);
   --edge-faint: rgba(201, 191, 178, 0.12);
   --ink: #efe8de;
-  --ink-muted: #b8aea2;
-  --ink-faint: #8d8479;
+  --ink-muted: #c8bcaf;
+  --ink-faint: #c1b6a8;
   --dot-grid: rgba(201, 191, 178, 0.12);
   --pop-shadow: 1.5px 2.5px 0 rgba(0, 0, 0, 0.65);
   --pop-shadow-sm: 1px 1.5px 0 rgba(0, 0, 0, 0.55);

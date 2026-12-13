@@ -28,7 +28,7 @@ export interface RealKvBenchmark {
 export const BOOK_STATS = {
   version: 'v3.0 中文教学修订版',
   chapters: 10,
-  figures: 135,
+  figures: 114,
   quizzes: 94,
   experiments: 142,
 } as const;

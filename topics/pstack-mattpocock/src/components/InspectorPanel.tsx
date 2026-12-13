@@ -17,7 +17,7 @@ export function InspectorPanel({ chapter, step, excerpts, completedIds, quizCoun
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const toggleExcerpt = (id: string) => {
-    setOpenExcerpts((prev) => ({ ...prev, [id]: !prev[id] }));
+    setOpenExcerpts((prev) => ({ ...prev, [id]: !(prev[id] ?? id === excerpts[0]?.id) }));
   };
 
   const copyCode = async (ex: SourceExcerpt) => {
@@ -39,9 +39,11 @@ export function InspectorPanel({ chapter, step, excerpts, completedIds, quizCoun
             {chapter.number}.{step.stepNum}
           </span>
         </div>
-        <p className="step-lead">
-          <RichText text={step.summary} />
-        </p>
+        <div className="kpi-strip">
+          {step.kpis.map(kpi => (
+            <span key={kpi.label} className={`kpi-pill tone-${kpi.tone}`}>{kpi.label} · {kpi.value}</span>
+          ))}
+        </div>
         {step.explanation.map((para, i) => (
           <p key={i} className="step-para">
             <RichText text={para} />
@@ -123,7 +125,7 @@ export function InspectorPanel({ chapter, step, excerpts, completedIds, quizCoun
 
       <section className="inspector-section">
         <div className="section-label">
-          <span>本章收获清单</span>
+          <span>本章已掌握</span>
           <span>
             {chapter.steps.filter((s) => completedIds.has(s.id)).length}/{chapter.steps.length}
           </span>

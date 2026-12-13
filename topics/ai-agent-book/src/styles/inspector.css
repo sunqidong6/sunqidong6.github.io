@@ -426,7 +426,7 @@
   color: var(--muted);
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1199px) {
   .inspector-panel {
     height: auto;
     border-left: none;
@@ -437,3 +437,6 @@
     overflow: visible;
   }
 }
+
+.inspector-prose, .callout-body { font-size: 15px; overflow-wrap: anywhere; }
+.source-code-pre { font-size: 14px; }
