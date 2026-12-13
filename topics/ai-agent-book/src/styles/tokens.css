@@ -1,0 +1,275 @@
+/* ============================================================================
+   Design Tokens — Warm Drafting Paper (Light) & Espresso Blueprint (Dark)
+   ============================================================================ */
+
+:root {
+  /* Paper Surfaces */
+  --paper: #f4ebe0;
+  --paper-2: #f7efe4;
+  --sheet: #faf3e9;
+  --card: #f8f0e6;
+  --stage-bg: #fcf7ef;
+
+  /* Ink & Borders */
+  --ink: #1d1b18;
+  --ink-2: #35312b;
+  --muted: #6f685f;
+  --line: #ddd3c4;
+  --line-soft: #e8dfd2;
+  --line-strong: #c4b8a8;
+  --edge: #423d37;
+
+  /* Tactile Pastel Fills */
+  --green: #cfe3b2;
+  --green-2: #b4d491;
+  --mint: #dff0de;
+  --violet: #e7ddf5;
+  --blue: #d6e4f7;
+  --orange: #fcdcbd;
+  --rose: #f6d5d5;
+  --rust: #cc6538;
+
+  /* Strong Accent Strokes */
+  --green-stroke: #4c7c32;
+  --violet-stroke: #6e4da3;
+  --blue-stroke: #396ca6;
+  --orange-stroke: #b46924;
+  --rose-stroke: #b94846;
+
+  /* Status Colors */
+  --kpi-good: #439c48;
+  --kpi-warn: #d88f22;
+  --kpi-bad: #d94c45;
+
+  /* 6 Chapter Accents */
+  --ch-sage: #5d8f42;
+  --ch-blue: #4174b0;
+  --ch-violet: #7852ad;
+  --ch-amber: #c27b27;
+  --ch-coral: #c45448;
+  --ch-teal: #34877a;
+
+  /* 2.5D Extrusion Lips & Stage Surfaces */
+  --iso-lip-neutral: #dfd4c4;
+  --iso-lip-green: #adc88c;
+  --iso-lip-violet: #cbb9e6;
+  --iso-lip-blue: #b2cbe9;
+  --iso-lip-orange: #e6ba91;
+  --iso-lip-rose: #deb2b2;
+  --iso-lip-dark: #141210;
+  --iso-face-dark: #2c2823;
+  --iso-ink-dark: #faf3e9;
+  --iso-muted-dark: #c9bfb0;
+
+  --stage-shadow-ambient: rgba(29, 27, 24, 0.12);
+  --stage-highlight-top: rgba(255, 255, 255, 0.56);
+  --stage-frosted: rgba(250, 243, 233, 0.94);
+  --stage-cache-stripe: rgba(76, 124, 50, 0.24);
+  --stage-reserve-hatch: rgba(204, 101, 56, 0.22);
+  --stage-dropped-hatch: rgba(185, 72, 70, 0.2);
+  --stage-bar-stripe: rgba(255, 255, 255, 0.35);
+  --stage-terminal-bg: #231f1b;
+  --stage-terminal-bar: #2f2a24;
+  --stage-terminal-ink: #f3eadc;
+  --stage-terminal-muted: #bfb4a4;
+
+  /* Hard Neo-Brutalist Elevation & Grid */
+  --pop-shadow: 1.5px 2.5px 0 var(--edge);
+  --pop-shadow-sm: 1px 1.5px 0 var(--edge);
+  --pop-shadow-lg: 2.5px 3.5px 0 var(--edge);
+  --grid-dot: rgba(66, 61, 55, 0.14);
+  --code-bg: rgba(66, 61, 55, 0.08);
+  --code-border: rgba(66, 61, 55, 0.18);
+  --overlay-bg: rgba(29, 27, 24, 0.44);
+  --hover-bg: rgba(66, 61, 55, 0.06);
+
+  /* Typography & Dimensions */
+  --font-mono: 'JetBrains Mono', 'Noto Sans SC', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --topbar-h: 54px;
+  --sidebar-w: 296px;
+  --inspector-w: 392px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 11px;
+  --radius-pill: 999px;
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme='dark'] {
+  --paper: #1f1c18;
+  --paper-2: #24201b;
+  --sheet: #28241f;
+  --card: #25211c;
+  --stage-bg: #2a2520;
+
+  --ink: #f0e7d8;
+  --ink-2: #dcd2c1;
+  --muted: #a39889;
+  --line: #363029;
+  --line-soft: #2e2923;
+  --line-strong: #51483e;
+  --edge: #c7bfb6;
+
+  --green: #3c4b29;
+  --green-2: #2d3a21;
+  --mint: #385836;
+  --violet: #483462;
+  --blue: #2c415c;
+  --orange: #5a442f;
+  --rose: #5a3133;
+  --rust: #e48357;
+
+  --green-stroke: #96cb74;
+  --violet-stroke: #bda1e8;
+  --blue-stroke: #8bb9ee;
+  --orange-stroke: #e9b06e;
+  --rose-stroke: #ea8c89;
+
+  --ch-sage: #8bc26a;
+  --ch-blue: #78aae6;
+  --ch-violet: #b18ee3;
+  --ch-amber: #e2a455;
+  --ch-coral: #e48276;
+  --ch-teal: #6ac1b3;
+
+  --iso-lip-neutral: #191612;
+  --iso-lip-green: #273219;
+  --iso-lip-violet: #302144;
+  --iso-lip-blue: #1c2b3e;
+  --iso-lip-orange: #3d2d1e;
+  --iso-lip-rose: #3f2022;
+  --iso-lip-dark: #0d0b09;
+  --iso-face-dark: #181512;
+  --iso-ink-dark: #f4ebe0;
+  --iso-muted-dark: #afa596;
+
+  --stage-shadow-ambient: rgba(0, 0, 0, 0.44);
+  --stage-highlight-top: rgba(255, 255, 255, 0.1);
+  --stage-frosted: rgba(40, 36, 31, 0.94);
+  --stage-cache-stripe: rgba(150, 203, 116, 0.24);
+  --stage-reserve-hatch: rgba(228, 131, 87, 0.25);
+  --stage-dropped-hatch: rgba(234, 140, 137, 0.24);
+  --stage-bar-stripe: rgba(255, 255, 255, 0.16);
+  --stage-terminal-bg: #161310;
+  --stage-terminal-bar: #201c17;
+  --stage-terminal-ink: #f3eadc;
+  --stage-terminal-muted: #bab0a0;
+
+  --pop-shadow: 1.5px 2.5px 0 rgba(0, 0, 0, 0.56);
+  --pop-shadow-sm: 1px 1.5px 0 rgba(0, 0, 0, 0.5);
+  --pop-shadow-lg: 2.5px 3.5px 0 rgba(0, 0, 0, 0.62);
+  --grid-dot: rgba(240, 231, 216, 0.1);
+  --code-bg: rgba(240, 231, 216, 0.09);
+  --code-border: rgba(240, 231, 216, 0.17);
+  --overlay-bg: rgba(10, 8, 6, 0.68);
+  --hover-bg: rgba(240, 231, 216, 0.06);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* View Transitions API Circular Theme Wipe */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+.ch-color--sage { color: var(--ch-sage); }
+.ch-color--blue { color: var(--ch-blue); }
+.ch-color--violet { color: var(--ch-violet); }
+.ch-color--amber { color: var(--ch-amber); }
+.ch-color--coral { color: var(--ch-coral); }
+.ch-color--teal { color: var(--ch-teal); }
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 1080px) {
+  body {
+    overflow: auto;
+  }
+}

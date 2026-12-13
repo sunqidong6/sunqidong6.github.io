@@ -31,5 +31,41 @@
       { "label": "cursor/plugins (pstack)", "url": "https://github.com/cursor/plugins" },
       { "label": "mattpocock/skills", "url": "https://github.com/mattpocock/skills" }
     ]
+  },
+  {
+    "slug": "ai-agent-book",
+    "number": "02",
+    "title": "深入理解 AI Agent · 交互式架构教程",
+    "shortTitle": "深入理解 AI Agent 交互教程",
+    "status": "live",
+    "tone": "blue",
+    "updatedAt": "2026-12",
+    "category": "AI Agent 工程",
+    "tags": ["AI Agent", "上下文工程", "RAG", "MCP", "多智能体"],
+    "summary": "把李博杰开源著作《深入理解 AI Agent：设计原理与工程实践》（Apache-2.0）重组为 6 模块 · 12 课 · 63 步交互式架构教程：从 Agent 公式、ReAct 与 Harness，到 KV Cache、记忆与混合检索、工具 / MCP、Coding Agent、评估与后训练，再到持续进化与多 Agent 协作；配套 142 条实验目录、94 题场景自测、114 张原书修订配图与一页式架构速查表。",
+    "entryPath": "./topics/ai-agent-book/#/learn/agent-equation/1",
+    "secondaryLinks": [
+      {
+        "label": "交互实验台",
+        "href": "./topics/ai-agent-book/#/lab"
+      },
+      {
+        "label": "架构速查表",
+        "href": "./topics/ai-agent-book/#/cheatsheet"
+      }
+    ],
+    "metrics": [
+      { "label": "交互课程", "value": "6 模块 · 12 课 · 63 步" },
+      { "label": "实验目录", "value": "142 条" },
+      { "label": "场景自测", "value": "94 题" }
+    ],
+    "highlights": [
+      "63 个步进动态图解，覆盖 Agent 公式到多 Agent 协作全链路",
+      "142 条原书实验目录 + 4 组真实 KV Cache 基准与精选源码预览",
+      "原书阅读页内嵌 114 张 revised 修订配图，94 题场景自测"
+    ],
+    "sources": [
+      { "label": "bojieli/ai-agent-book (Apache-2.0)", "url": "https://github.com/bojieli/ai-agent-book" }
+    ]
   }
 ]

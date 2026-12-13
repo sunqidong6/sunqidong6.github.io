@@ -1,0 +1,708 @@
+/* ============================================================================
+   Original Book Reader, Interactive Quizzes & Playgrounds Styles
+   ============================================================================ */
+
+/* ── Book Reader Shell ── */
+.reader-workbench {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.reader-sidebar {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sheet);
+  border-right: 1.5px solid var(--edge);
+  overflow: hidden;
+}
+
+.reader-ch-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.reader-ch-btn:hover {
+  background: var(--hover-bg);
+}
+
+.reader-ch-btn--active {
+  background: var(--green);
+}
+
+.reader-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px 8px 34px;
+  border-top: 1px dashed var(--line);
+  background: var(--sheet);
+}
+
+.reader-toc-link {
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 3px 5px;
+  border-radius: 4px;
+  font-size: 10.8px;
+  color: var(--ink-2);
+  cursor: pointer;
+  line-height: 1.38;
+}
+
+.reader-toc-link:hover {
+  background: var(--hover-bg);
+  color: var(--ink);
+}
+
+.reader-main {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 26px 56px;
+}
+
+.reader-container {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reader-banner {
+  padding: 15px 18px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--edge);
+  background: var(--sheet);
+  box-shadow: var(--pop-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.reader-banner-title {
+  margin: 2px 0 0;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.reader-banner-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reader-paper-sheet {
+  padding: 26px 32px 28px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--edge);
+  background: var(--stage-bg);
+  box-shadow: var(--pop-shadow);
+}
+
+.reader-state-msg {
+  padding: 36px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ── Markdown Article Typography ── */
+.book-article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.82;
+}
+
+.book-h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--ink);
+  border-bottom: 2px solid var(--edge);
+  padding-bottom: 8px;
+}
+
+.book-h2 {
+  margin: 20px 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+  padding-top: 8px;
+  border-top: 1px dashed var(--line-strong);
+  scroll-margin-top: 18px;
+}
+
+.book-h3 {
+  margin: 14px 0 2px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+  scroll-margin-top: 18px;
+}
+
+.book-h4 {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.book-p {
+  margin: 0;
+}
+
+.book-link {
+  color: var(--blue-stroke);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.book-hr {
+  border: none;
+  border-top: 1px dashed var(--line-strong);
+  margin: 12px 0;
+}
+
+.book-quote {
+  margin: 4px 0;
+  padding: 10px 14px;
+  border-left: 3.5px solid var(--rust);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--paper-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.book-quote p {
+  margin: 0;
+}
+
+.book-list {
+  margin: 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.book-figure {
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.book-figure-paper {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--edge);
+  background: #fcfaf6;
+  box-shadow: var(--pop-shadow-sm);
+  display: flex;
+  justify-content: center;
+}
+
+.book-figure-paper img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.book-inline-img {
+  max-width: 100%;
+  border-radius: 6px;
+}
+
+.book-figcaption {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.book-table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--edge);
+  background: var(--paper);
+}
+
+.book-code-wrap {
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--edge);
+  overflow: hidden;
+  background: var(--stage-terminal-bg);
+  color: var(--stage-terminal-ink);
+}
+
+.book-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 11px;
+  background: var(--stage-terminal-bar);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 10.5px;
+  color: var(--stage-terminal-muted);
+}
+
+.book-code-pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow: auto;
+  font-size: 11.5px;
+  line-height: 1.58;
+  white-space: pre;
+}
+
+.reader-bottom-nav {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ── Interactive Quiz Cards ── */
+.quiz-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.quiz-card {
+  padding: 15px 16px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--edge);
+  background: var(--sheet);
+  box-shadow: var(--pop-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-card--mastered {
+  border-color: var(--green-stroke);
+}
+
+.quiz-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quiz-question {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.quiz-textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+  font-size: 12px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.quiz-textarea:focus {
+  outline: none;
+  border-color: var(--edge);
+}
+
+.quiz-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.quiz-answer-box {
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--green-stroke);
+  background: var(--mint);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.quiz-answer-text {
+  margin: 0;
+  font-size: 12.2px;
+  line-height: 1.68;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+/* ── Interactive Playgrounds & Experiments Lab ── */
+.lab-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lab-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--edge);
+  background: var(--sheet);
+  box-shadow: var(--pop-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lab-card-title {
+  margin: 5px 0 3px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.lab-card-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.lab-controls-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 1.35fr);
+  gap: 14px;
+}
+
+.lab-control-box,
+.lab-output-box {
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--paper-2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-slider-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.lab-toggle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.lab-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lab-kpi-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lab-bar-meter {
+  height: 28px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--edge);
+  overflow: hidden;
+  display: flex;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.lab-bar-hit {
+  background: var(--green);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.2s var(--ease-snappy);
+}
+
+.lab-bar-miss {
+  background: var(--rose);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: width 0.2s var(--ease-snappy);
+}
+
+.lab-real-table-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lab-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lab-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--line-strong);
+  background: var(--sheet);
+}
+
+.lab-rank-row--top {
+  border-color: var(--green-stroke);
+  background: var(--mint);
+  box-shadow: var(--pop-shadow-sm);
+}
+
+.lab-rank-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1.5px solid var(--edge);
+  background: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.lab-rank-title {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.lab-rank-meta {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.lab-cut-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--paper-2);
+}
+
+.lab-msg-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.lab-msg-chip {
+  padding: 8px 9px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--edge);
+  background: var(--sheet);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lab-msg-chip--sys { background: var(--green); }
+.lab-msg-chip--keep { background: var(--blue); }
+.lab-msg-chip--drop { background: var(--rose); opacity: 0.56; text-decoration: line-through; }
+.lab-msg-chip--cut { outline: 2.5px dashed var(--rust); outline-offset: 2px; }
+
+.lab-msg-role {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.lab-msg-text {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.lab-msg-tok {
+  font-size: 9.8px;
+  color: var(--ink-2);
+}
+
+/* ── Experiments Catalog ── */
+.lab-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lab-chapter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.anchor-pill--active {
+  background: var(--green);
+}
+
+.lab-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lab-search-box {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--edge);
+  background: var(--paper);
+}
+
+.lab-search-box input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 12px;
+}
+
+.lab-select {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--edge);
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lab-exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 11px;
+}
+
+.lab-exp-card {
+  padding: 12px 13px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--edge);
+  background: var(--paper-2);
+  box-shadow: var(--pop-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lab-exp-name {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.lab-exp-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  flex: 1;
+}
+
+.lab-exp-cmd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--stage-terminal-bg);
+  color: var(--stage-terminal-ink);
+  font-size: 10px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.lab-exp-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 1080px) {
+  .reader-workbench {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .reader-sidebar {
+    height: auto;
+    max-height: 320px;
+    border-right: none;
+    border-bottom: 1.5px solid var(--edge);
+  }
+
+  .reader-main {
+    overflow: visible;
+    padding: 14px;
+  }
+
+  .reader-paper-sheet {
+    padding: 16px;
+  }
+
+  .lab-controls-grid {
+    grid-template-columns: 1fr;
+  }
+}

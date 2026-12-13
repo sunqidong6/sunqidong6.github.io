@@ -1,0 +1,623 @@
+/* ============================================================================
+   App Shell, TopBar & Collapsible Curriculum Sidebar
+   ============================================================================ */
+
+.app-shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+/* ── TopBar ── */
+.topbar {
+  height: var(--topbar-h);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 14px;
+  background: var(--sheet);
+  border-bottom: 1.5px solid var(--edge);
+  z-index: 30;
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mobile-menu-btn {
+  display: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--edge);
+  background: var(--paper);
+  box-shadow: var(--pop-shadow-sm);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.portal-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background 0.14s var(--ease-snappy),
+    border-color 0.14s var(--ease-snappy),
+    transform 0.14s var(--ease-snappy);
+}
+
+.portal-home-link:hover {
+  background: var(--hover-bg);
+  border-color: var(--edge);
+}
+
+.portal-home-link:active {
+  transform: translateY(1px);
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-md);
+  background: var(--green);
+  border: 1.5px solid var(--edge);
+  box-shadow: var(--pop-shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 14px;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  min-width: 0;
+}
+
+.brand-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.brand-sub {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--line-strong);
+  flex-shrink: 0;
+}
+
+.mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  max-width: 100%;
+}
+
+.mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.14s var(--ease-snappy);
+  white-space: nowrap;
+}
+
+.mode-tab:hover {
+  color: var(--ink);
+  background: var(--hover-bg);
+}
+
+.mode-tab--active {
+  background: var(--green);
+  color: var(--ink);
+  border-color: var(--edge);
+  box-shadow: var(--pop-shadow-sm);
+}
+
+.search-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: all 0.14s var(--ease-snappy);
+}
+
+.search-trigger:hover {
+  border-color: var(--edge);
+  color: var(--ink);
+  box-shadow: var(--pop-shadow-sm);
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  background: var(--sheet);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--edge);
+  background: var(--paper);
+  box-shadow: var(--pop-shadow-sm);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s var(--ease-snappy), background-color 0.14s ease;
+  white-space: nowrap;
+}
+
+.icon-btn:hover {
+  background: var(--paper-2);
+  transform: translateY(-1px);
+}
+
+.icon-btn:active {
+  transform: translateY(0.5px);
+}
+
+.icon-btn--square {
+  width: 32px;
+  padding: 0;
+}
+
+/* ── Main 3-Column Workbench ── */
+.workbench {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--inspector-w);
+  overflow: hidden;
+  transition: grid-template-columns 0.2s var(--ease-snappy);
+}
+
+.workbench--sidebar-collapsed {
+  grid-template-columns: 44px minmax(0, 1fr) var(--inspector-w);
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sheet);
+  border-right: 1.5px solid var(--edge);
+  overflow: hidden;
+}
+
+.sidebar--collapsed {
+  align-items: center;
+  padding-top: 10px;
+}
+
+.sidebar-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sidebar-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sidebar-kicker {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.sidebar-heading {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.sidebar-collapse-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.sidebar-collapse-btn:hover {
+  border-color: var(--edge);
+  color: var(--ink);
+}
+
+.sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 8px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chapter-group {
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.chapter-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chapter-toggle:hover {
+  background: var(--hover-bg);
+}
+
+.chapter-num-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid var(--edge);
+  background: var(--sheet);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.chapter-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.chapter-name {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.chapter-span {
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.chapter-lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 2px 6px 7px;
+  border-top: 1px dashed var(--line);
+}
+
+.lesson-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 7px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.13s var(--ease-snappy);
+}
+
+.lesson-item:hover {
+  background: var(--hover-bg);
+}
+
+.lesson-item--active {
+  background: var(--sheet);
+  border-color: var(--edge);
+  box-shadow: var(--pop-shadow-sm);
+}
+
+.lesson-status-icon {
+  margin-top: 2px;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.lesson-item--done .lesson-status-icon {
+  color: var(--green-stroke);
+}
+
+.lesson-item--active .lesson-status-icon {
+  color: var(--rust);
+}
+
+.lesson-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.lesson-item-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--ink);
+}
+
+.lesson-item-meta {
+  margin-top: 2px;
+  font-size: 9.5px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar-footer {
+  flex-shrink: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-bottom: 5px;
+}
+
+.progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--sheet);
+  border: 1px solid var(--edge);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--green-2);
+  transition: width 0.25s var(--ease-snappy);
+}
+
+/* Mobile Drawer Overlay */
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-bg);
+  z-index: 60;
+  display: flex;
+}
+
+.mobile-drawer-panel {
+  width: min(320px, 86vw);
+  height: 100%;
+  background: var(--sheet);
+  border-right: 1.5px solid var(--edge);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 1080px) {
+  .app-shell {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .brand-sub,
+  .topbar-ext-link,
+  .search-trigger-text {
+    display: none;
+  }
+
+  /* Keep the portal link as a compact icon button on narrow screens so it
+     never crowds the primary mode tabs. */
+  .portal-home-link {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .portal-home-label {
+    display: none;
+  }
+
+  .workbench,
+  .workbench--sidebar-collapsed {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .workbench > .sidebar {
+    display: none;
+  }
+}
+
+/* ── Phones: two-row top bar (identity/actions row + full-width tabs) ── */
+@media (max-width: 640px) {
+  .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  /* Promote the left cluster's children into the top bar so the mode tabs can
+     take a full-width second row without changing the React markup. */
+  .topbar-left {
+    display: contents;
+  }
+
+  .mobile-menu-btn {
+    order: 1;
+    flex: 0 0 auto;
+  }
+
+  .portal-home-link {
+    order: 2;
+    flex: 0 0 auto;
+  }
+
+  .brand-link {
+    order: 3;
+    flex: 0 0 auto;
+  }
+
+  .topbar-divider {
+    display: none;
+  }
+
+  .topbar-right {
+    order: 4;
+    margin-left: auto;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+
+  /* Brand wordmark drops to the mark only. */
+  .brand-text {
+    display: none;
+  }
+
+  /* Mode tabs occupy the full second row and scroll horizontally. */
+  .mode-tabs {
+    order: 5;
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mode-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mode-tab {
+    flex-shrink: 0;
+    padding: 4px 9px;
+  }
+
+  /* Search collapses to an icon button and the ⌘K hint is hidden. */
+  .search-trigger {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .search-trigger .kbd {
+    display: none;
+  }
+
+  .icon-btn--square {
+    flex-shrink: 0;
+  }
+}
