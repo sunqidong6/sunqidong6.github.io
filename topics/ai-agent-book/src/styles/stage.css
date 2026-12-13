@@ -397,14 +397,8 @@
 
 @media (max-width: 959px) {
   .diagram-shortcut {
-    right: 0;
-    width: 34px;
-    padding: 9px 0;
-    align-items: center;
-    writing-mode: vertical-rl;
-    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
-    border-right: 0;
-    box-shadow: none;
+    right: 12px;
+    white-space: nowrap;
   }
 }
 
