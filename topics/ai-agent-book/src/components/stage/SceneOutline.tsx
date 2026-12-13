@@ -1,13 +1,26 @@
 import type { StageScene } from '../../types/lesson';
 
 export function SceneOutline({ scene }: { scene: StageScene }) {
+  // For a numbered trace, keep the execution order across lanes on narrow screens.
+  if (scene.kind === 'swimlane' && scene.bars.every(bar => bar.orderBadge)) {
+    return (
+      <ol className="scene-outline" aria-label="按时间排列的执行步骤">
+        {scene.bars.map(bar => (
+          <li key={bar.id}>
+            <strong>{bar.orderBadge} · {scene.lanes.find(lane => lane.id === bar.laneId)?.label}</strong>
+            <span className="node-description">{bar.label} {bar.sublabel}</span>
+          </li>
+        ))}
+      </ol>
+    );
+  }
   return (
     <ol className="scene-outline" aria-label="图解节点与关系">
       {(scene.kind === 'iso-flow' || scene.kind === 'tree') && scene.nodes.map(node => (
         <li key={node.id}>
           <strong>{node.label}</strong>
           {node.badge && <span className="node-badge">{node.badge}</span>}
-          <div>{node.sublabel}</div>
+          {node.sublabel && <span className="node-description">{node.sublabel}</span>}
           {scene.kind === 'tree' && scene.nodes.filter(child => child.parentId === node.id).map(child => (
             <div className="node-relation" key={child.id}>→ {child.label}</div>
           ))}

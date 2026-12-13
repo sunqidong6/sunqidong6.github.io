@@ -12,17 +12,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { BOOK_CHAPTERS_META, BOOK_STATS, LESSON_TO_BOOK_MAP } from '../data/bookManifest';
-import { MarkdownArticle } from '../utils/markdownRenderer';
+import { useBookChapter } from '../utils/bookChapter';
 import { renderRichText } from '../utils/richText';
-
-interface LoadedBookChapter {
-  id: string;
-  num: number;
-  short: string;
-  title: string;
-  headings: { id: string; level: number; text: string }[];
-  markdown: string;
-}
 
 export interface QuizItem {
   id: string;
@@ -76,9 +67,7 @@ export function BookReaderView({
   onJumpToLesson,
   onOpenLabChapter,
 }: BookReaderViewProps) {
-  const [chapterData, setChapterData] = useState<LoadedBookChapter | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { chapterData, MarkdownArticle, loading, error } = useBookChapter(chapterId);
   const [allQuizzes, setAllQuizzes] = useState<Record<string, QuizItem[]>>({});
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
   const [masteredIds, setMasteredIds] = useState<Set<string>>(() => loadJsonSet(STORAGE_QUIZ_DONE));
@@ -96,38 +85,18 @@ export function BookReaderView({
       });
   }, []);
 
-  // Load selected chapter JSON on demand
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError(null);
-
-    fetch(`./book-data/chapters/${chapterId}.json`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<LoadedBookChapter>;
-      })
-      .then((data) => {
-        if (cancelled) return;
-        setChapterData(data);
-        setLoading(false);
-      })
-      .catch((err: Error) => {
-        if (cancelled) return;
-        setError(`加载原书章节失败：${err.message}`);
-        setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [chapterId]);
-
   // Scroll to target heading when coming from Learn step
   useEffect(() => {
     if (!chapterData || loading || activeTab !== 'read') return;
     if (!headingQuery) {
       scrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    // The generated table of contents only indexes levels 2 and 3.
+    const exact = Array.from(scrollRef.current?.querySelectorAll<HTMLElement>('.book-article [data-heading]') ?? [])
+      .find(h => h.dataset.heading === headingQuery);
+    if (exact) {
+      exact.scrollIntoView({ block: 'start' });
       return;
     }
     const target = chapterData.headings.find((h) =>
@@ -339,7 +308,7 @@ export function BookReaderView({
             <div className="reader-paper-sheet">
               {loading && <div className="reader-state-msg">正在加载原书章节与配图…</div>}
               {error && <div className="reader-state-msg">{error}</div>}
-              {!loading && !error && chapterData && (
+              {chapterData && MarkdownArticle && (
                 <MarkdownArticle markdown={chapterData.markdown} />
               )}
 

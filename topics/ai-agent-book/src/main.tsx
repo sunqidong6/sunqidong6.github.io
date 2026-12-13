@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './styles/tokens.css';
 import './styles/layout.css';
 import './styles/stage.css';
-import './styles/inspector.css';
+import './styles/lesson.css';
 import './styles/cheatsheet.css';
 import './styles/search.css';
 import './styles/reader-lab.css';

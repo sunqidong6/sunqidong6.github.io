@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { parseHeading } from './bookSection';
 import { Check, Copy } from 'lucide-react';
 
 function slugifyHeading(text: string, idx: number): string {
@@ -141,40 +142,16 @@ export function MarkdownArticle({ markdown }: MarkdownArticleProps) {
     }
 
     // Headings
-    const hMatch = line.match(/^(#{1,4})\s+(.+)$/);
-    if (hMatch) {
-      const level = hMatch[1].length;
-      const text = hMatch[2].replace(/\s*\{[^}]*\}\s*$/, '').trim();
-      let id: string | undefined;
-      if (level === 2 || level === 3) {
-        secIdx++;
-        id = slugifyHeading(text, secIdx);
-      }
-      if (level === 1) {
-        nodes.push(
-          <h1 key={`h-${i}`} className="book-h1">
-            {renderInline(text, `h-${i}`)}
-          </h1>,
-        );
-      } else if (level === 2) {
-        nodes.push(
-          <h2 key={`h-${i}`} id={id} className="book-h2">
-            {renderInline(text, `h-${i}`)}
-          </h2>,
-        );
-      } else if (level === 3) {
-        nodes.push(
-          <h3 key={`h-${i}`} id={id} className="book-h3">
-            {renderInline(text, `h-${i}`)}
-          </h3>,
-        );
-      } else {
-        nodes.push(
-          <h4 key={`h-${i}`} className="book-h4">
-            {renderInline(text, `h-${i}`)}
-          </h4>,
-        );
-      }
+    const heading = parseHeading(line);
+    if (heading) {
+      const { level, text } = heading;
+      const Tag = (`h${level}`) as 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+      const id = level === 2 || level === 3 ? slugifyHeading(text, ++secIdx) : undefined;
+      nodes.push(
+        <Tag key={`h-${i}`} id={id} data-heading={text} className={`book-h${level}`}>
+          {renderInline(text, `h-${i}`)}
+        </Tag>,
+      );
       i++;
       continue;
     }
@@ -288,7 +265,7 @@ export function MarkdownArticle({ markdown }: MarkdownArticleProps) {
     while (
       i < lines.length &&
       lines[i].trim() &&
-      !/^(#{1,4}\s|```|>|\s*([-*+]|\d+\.)\s|\||!\[|:::|\\(newpage|clearpage))/.test(lines[i])
+      !/^(#{1,6}\s|```|>|\s*([-*+]|\d+\.)\s|\||!\[|:::|\\(newpage|clearpage))/.test(lines[i])
     ) {
       paraLines.push(lines[i]);
       i++;

@@ -14,7 +14,7 @@ import {
 } from './data/curriculum';
 import { BookReaderView } from './components/BookReaderView';
 import { CheatsheetView } from './components/CheatsheetView';
-import { InspectorPanel } from './components/InspectorPanel';
+import { LessonNotes } from './components/LessonNotes';
 import { LabView } from './components/LabView';
 import { SearchModal } from './components/SearchModal';
 import { Sidebar } from './components/Sidebar';
@@ -223,14 +223,14 @@ export function App() {
 
   const handleOpenBook = useCallback(
     (chapterId: string, headingQuery?: string, target?: string, query?: string) => {
-      navigate({ ...route, mode: 'read', bookChapterId: chapterId, bookHeadingQuery: headingQuery, target, query });
+      navigate({ ...route, mode: 'read', bookChapterId: chapterId, bookHeadingQuery: headingQuery, target, query: query ?? route.query });
     },
     [route, navigate],
   );
 
   const handleOpenLab = useCallback(
     (chapterNum = 0, target?: string, query?: string) => {
-      navigate({ ...route, mode: 'lab', labChapterFilter: chapterNum, target, query });
+      navigate({ ...route, mode: 'lab', labChapterFilter: chapterNum, target, query: query ?? route.query });
     },
     [route, navigate],
   );
@@ -244,7 +244,7 @@ export function App() {
     if (mode === route.mode) return;
     const book = bookForStep(currentLesson.slug, currentStep.stepNumber);
     switch (mode) {
-      case 'learn': return handleSelectLesson(currentLesson.slug, currentStep.stepNumber);
+      case 'learn': return handleSelectLesson(currentLesson.slug, currentStep.stepNumber, route.query);
       case 'read': return handleOpenBook(book.chapterId, book.headingQuery);
       case 'lab': return handleOpenLab();
       case 'cheatsheet': return handleSelectCheatsheet();
@@ -263,7 +263,7 @@ export function App() {
       const tag = (e.target as HTMLElement | null)?.tagName?.toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
-      if (e.key === ' ' && tag === 'button') return;
+      if (e.key === ' ' && (tag === 'button' || tag === 'summary')) return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         handlePrevStep();
@@ -349,27 +349,29 @@ export function App() {
             onSelectLesson={(slug) => handleSelectLesson(slug, 1)}
           />
 
-          <StagePanel
-            key={'scene-' + id}
-            lesson={currentLesson}
-            step={currentStep}
-            isPlaying={isPlaying}
-            replayKey={replayKey}
-            onTogglePlay={() => setIsPlaying(p => !p)}
-            onReplay={handleReplay}
-          />
+          <div className="lesson-scroll">
+            <article className="lesson-content" key={id}>
+              <StagePanel
+                mastered={mastered}
+                onSelectStep={handleSelectStep}
+                lesson={currentLesson}
+                step={currentStep}
+                isPlaying={isPlaying}
+                replayKey={replayKey}
+                onTogglePlay={() => setIsPlaying(p => !p)}
+                onReplay={handleReplay}
+              />
 
-          <InspectorPanel
-            key={id}
-            mastered={mastered}
-            lesson={currentLesson}
-            step={currentStep}
-            stepIndex={safeStepIdx}
-            totalSteps={currentLesson.steps.length}
-            onSelectStep={handleSelectStep}
-            onOpenOriginalBook={(chId, q) => handleOpenBook(chId, q)}
-            onOpenLab={(chNum) => handleOpenLab(chNum ?? 0)}
-          />
+              <LessonNotes
+                mastered={mastered}
+                lesson={currentLesson}
+                step={currentStep}
+                onSelectStep={handleSelectStep}
+                onOpenOriginalBook={handleOpenBook}
+                onOpenLab={handleOpenLab}
+              />
+            </article>
+          </div>
 
           <LessonNav
             lesson={currentLesson}

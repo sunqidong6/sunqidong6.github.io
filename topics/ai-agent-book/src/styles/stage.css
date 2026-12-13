@@ -3,28 +3,59 @@
    ============================================================================ */
 
 .stage-panel {
-  height: 100%;
-  min-height: 0;
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 20px 10px 14px;
-  background: var(--paper);
-  overflow: auto;
+  gap: 14px;
 }
 
-.stage-header { padding: 0 8px; }
+.step-position {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+
+.step-segment-bar {
+  display: flex;
+  gap: 5px;
+  margin-left: auto;
+}
+
+.step-segment {
+  width: 32px;
+  height: 26px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--sheet);
+  cursor: pointer;
+}
+
+.step-segment--done {
+  background: var(--mint);
+  border-color: var(--green-stroke);
+}
+
+.step-segment:hover { border-color: var(--edge); }
+.step-segment[aria-current] {
+  background: var(--green);
+  border-color: var(--edge);
+  box-shadow: var(--pop-shadow-sm);
+}
+
 .stage-title {
   margin: 0;
-  font-size: clamp(22px, 2vw, 27px);
+  font-size: 22px;
   line-height: 1.35;
   font-weight: 800;
   text-wrap: balance;
 }
 .stage-subtitle {
-  margin: 8px 0 0;
-  font-size: 16px;
+  margin: 5px 0 0;
+  font-size: 15px;
   line-height: 1.65;
   color: var(--ink-2);
 }
@@ -33,7 +64,7 @@
 .kpi-strip {
   flex-shrink: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
   gap: 7px;
 }
 
@@ -50,7 +81,7 @@
 }
 
 .kpi-label {
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--muted);
   display: flex;
@@ -62,7 +93,7 @@
 }
 
 .kpi-value {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ink);
   white-space: nowrap;
@@ -73,8 +104,6 @@
 /* ── Main Stage Card ── */
 .stage-card {
   container-type: inline-size;
-  flex: 1 0 auto;
-  min-height: 504px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -115,13 +144,13 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 27px;
+  height: 30px;
   padding: 0 9px;
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--edge);
   background: var(--sheet);
   box-shadow: var(--pop-shadow-sm);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -150,7 +179,7 @@
   padding: 0 6px;
   border: none;
   background: transparent;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
@@ -182,6 +211,11 @@
   user-select: none;
 }
 
+.stage-card .stage-canvas-root {
+  flex: none;
+  height: clamp(320px, 100dvh - 390px, 450px);
+}
+
 .stage-canvas-transform {
   width: 100%;
   height: 100%;
@@ -210,8 +244,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 8px 12px;
-  font-size: 12px;
+  padding: 5px 12px;
+  font-size: 13px;
   color: var(--ink-2);
   background: var(--stage-frosted);
   border-top: 1px dashed var(--line);
@@ -363,18 +397,24 @@
   100% { transform: translateX(770px); opacity: 0; }
 }
 
-@media (max-width: 1199px) {
-  .stage-panel { height: auto; padding-inline: 8px; overflow: visible; }
-  .stage-card { min-height: auto; }
-  .stage-card .stage-canvas-root { flex: none; aspect-ratio: 1000 / 560; }
-  .inspector-scroll, .stage-header { width: min(100%, 820px); margin-inline: auto; }
+@media (min-width: 780px) and (max-height: 850px) {
+  .lesson-scroll { padding-top: 10px; }
+  .stage-panel { gap: 10px; }
+  .step-position { margin-bottom: 4px; }
+  .lesson-content .lesson-notes { margin-top: 12px; }
+}
+/* The two-row top bar takes an extra 47px above the tablet canvas. */
+@media (max-width: 880px) {
+  .stage-card .stage-canvas-root { height: clamp(320px, 100dvh - 440px, 450px); }
 }
 @media (max-width: 920px) {
   .rail-goals { display: none; }
 }
 @media (max-width: 779px) {
-  .stage-panel { padding: 18px 12px; }
-  .stage-title { font-size: 22px; }
+  .stage-title { font-size: 20px; }
+  .step-position { gap: 7px; flex-wrap: wrap; }
+  .step-segment-bar { gap: 4px; }
+  .step-segment { width: 28px; height: 30px; }
 }
 @container (width < 760px) {
   .stage-card .stage-canvas-root, .stage-card .stage-legend,
@@ -382,23 +422,25 @@
   .stage-card .stage-ctrl-btn { height: 36px; font-size: 13px; }
   .scene-outline {
     display: grid;
-    gap: 10px;
-    padding: 12px;
+    gap: 7px;
+    padding: 9px;
     margin: 0;
     list-style: none;
-    font-size: 16px;
+    font-size: 14px;
+    line-height: 1.5;
     overflow-wrap: anywhere;
   }
   .scene-outline li {
-    padding: 10px 12px;
+    padding: 7px 10px;
     border: 1px solid var(--line-strong);
     border-left: 4px solid var(--blue-stroke);
     border-radius: var(--radius-md);
     background: var(--sheet);
     color: var(--ink-2);
   }
+  .node-description::before { content: " · "; color: var(--muted); }
   .node-badge { font-size: 13px; padding: 2px 7px; margin-left: 8px; background: var(--rose); border-radius: 8px; }
-  .node-relation { color: var(--ch-blue); padding-top: 4px; margin-top: 4px; border-top: 1px dashed var(--line-strong); }
+  .node-relation { color: var(--ch-blue); padding-top: 2px; margin-top: 2px; border-top: 1px dashed var(--line-strong); }
 }
 @media (max-width: 779px) {
   .rail-lesson { display: none; }

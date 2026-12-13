@@ -239,18 +239,34 @@
   padding: 0;
 }
 
-/* ── Main 3-Column Workbench ── */
+/* ── Curriculum and reading pane ── */
 .workbench {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--inspector-w);
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   overflow: hidden;
   padding-bottom: calc(60px + env(safe-area-inset-bottom));
 }
 
 .workbench--sidebar-collapsed {
-  grid-template-columns: 44px minmax(0, 1fr) var(--inspector-w);
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+
+.lesson-scroll {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 24px 36px;
+}
+
+.lesson-content {
+  max-width: 864px;
+  margin-inline: auto;
+}
+
+@media (max-width: 1199px) {
+  .lesson-scroll { overflow: visible; padding-inline: clamp(12px, 3vw, 24px); }
 }
 
 /* ── Sidebar ── */
@@ -504,15 +520,6 @@
   border-right: 1.5px solid var(--edge);
   display: flex;
   flex-direction: column;
-}
-
-/* Reserve the canvas before showing both side panels. */
-@media (min-width: 1200px) and (max-width: 1419px) {
-  .workbench, .workbench--sidebar-collapsed {
-    grid-template-columns: minmax(0, 1fr) var(--inspector-w);
-  }
-  .workbench > .sidebar { display: none; }
-  .mobile-menu-btn { display: inline-flex; }
 }
 
 @media (max-width: 1199px) {

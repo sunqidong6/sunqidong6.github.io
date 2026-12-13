@@ -721,7 +721,7 @@
 @media (max-width: 1199px) {
   .reader-main { height: auto; }
   .cheatsheet-shell { overflow: visible; }
-  .reader-main [id], .lab-stack section, .cs-section { scroll-margin-top: 56px; }
+  .reader-main [id], .reader-main [data-heading], .lab-stack section, .cs-section { scroll-margin-top: 56px; }
 }
 @media (max-width: 779px) {
   .cheatsheet-shell { padding: 14px 10px 48px; }

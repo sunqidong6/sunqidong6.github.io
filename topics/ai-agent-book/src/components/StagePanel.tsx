@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Maximize2, Minus, Pause, Play, Plus, RotateCcw, X } from 'lucide-react';
-import type { Lesson, LessonStep, StageScene, StepLegendItem } from '../types/lesson';
+import { stepKey } from '../utils/useProgress';
+import type { Lesson, LessonStep, StepBadge, StageScene, StepLegendItem } from '../types/lesson';
 import { SceneOutline } from './stage/SceneOutline';
 import { STAGE_MAX_ZOOM, STAGE_MIN_ZOOM, StageCanvas } from './stage/StageCanvas';
 
@@ -11,15 +12,48 @@ interface PlaybackProps {
   onReplay: () => void;
 }
 
+const BADGE_LABELS: Record<StepBadge, string> = {
+  PROBLEM: '问题',
+  MECHANISM: '原理',
+  SOLUTION: '方案',
+  INSIGHT: '分析',
+  RECAP: '回顾',
+};
+
 interface StagePanelProps extends PlaybackProps {
   lesson: Lesson;
   step: LessonStep;
+  mastered: Set<string>;
+  onSelectStep: (idx: number) => void;
 }
 
-export function StagePanel({ lesson, step, ...playback }: StagePanelProps) {
+export function StagePanel({ lesson, step, mastered, onSelectStep, ...playback }: StagePanelProps) {
   return (
     <section className="stage-panel" aria-label="本步图解">
       <header className="stage-header">
+        <div className="step-position">
+          <span>STEP {step.stepNumber} / {lesson.steps.length}</span>
+          <span className={`step-badge step-badge--${step.badge}`}>{BADGE_LABELS[step.badge]}</span>
+          <nav className="step-segment-bar" aria-label="步骤切换">
+            {lesson.steps.map((item, idx) => {
+              const done = mastered.has(stepKey(lesson.slug, item.stepNumber));
+              const label = `第 ${item.stepNumber} 步 · ${item.shortLabel}${done ? '（已掌握）' : ''}`;
+              return (
+                <button
+                  key={item.stepNumber}
+                  type="button"
+                  aria-current={step === item ? 'step' : undefined}
+                  aria-label={label}
+                  title={label}
+                  className={`step-segment${done ? ' step-segment--done' : ''}`}
+                  onClick={() => onSelectStep(idx)}
+                >
+                  {item.stepNumber}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
         <h1 className="stage-title">{step.title}</h1>
         <p className="stage-subtitle">{step.takeaway}</p>
       </header>
