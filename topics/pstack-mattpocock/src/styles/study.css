@@ -45,10 +45,50 @@ body:has(.study-shell) { overflow: auto; }
 }
 .close-reading {
   display: grid;
-  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  /* 证据栏略宽，保证宽屏下列内中英双栏各有足够宽度 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
   gap: clamp(18px, 3vw, 44px);
   align-items: start;
 }
+.evidence-toolbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+.evidence-toolbar-hint {
+  font-size: 13px;
+  color: var(--ink-faint);
+}
+.lang-toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--edge-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+}
+.lang-toggle button {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lang-toggle button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--ink-blue);
+  border-color: var(--stroke-blue);
+  box-shadow: 0 1px 0 var(--edge-faint);
+}
+.lang-toggle button:hover { color: var(--ink-blue); }
 .reading-column, .matrix { font-size: 16px; line-height: 1.85; overflow-wrap: anywhere; }
 .reading-block {
   padding: 24px 0 32px 20px;
@@ -102,18 +142,91 @@ body:has(.study-shell) { overflow: auto; }
 }
 .evidence { border-top: 4px solid var(--stroke-blue); }
 .evidence h3, .trial h3 { font-size: 18px; margin: 8px 0 12px; }
-.evidence p { margin: 16px 0 0; color: var(--ink-blue); }
-.source-lines { display: grid; gap: 10px; }
-.source-lines a { font-size: 13px; font-weight: 700; }
-.source-lines code {
+.evidence > p { margin: 16px 0 0; color: var(--ink-blue); }
+/* 证据卡与盲测揭晓区各自作为容器，按内部可用宽度决定中英并列或上下成对 */
+.evidence, .reveal { container-type: inline-size; container-name: source-box; }
+.source-lines { display: grid; gap: 14px; }
+.src-item { min-width: 0; }
+.src-link { display: inline-block; font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.src-bilingual {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+.src-col { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.src-lang-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+}
+.src-en-code {
   display: block;
-  padding: 12px;
+  padding: 10px 12px;
   border-radius: 5px;
   background: var(--surface-code);
-  font: 14px/1.6 var(--font-mono);
+  font: 13.5px/1.65 var(--font-mono);
   overflow-wrap: anywhere;
 }
-.source-lines mark { color: var(--ink-orange); background: var(--tint-orange); font-weight: bold; }
+.src-en-code strong { font-weight: 700; }
+.src-zh-text strong { font-weight: 700; color: var(--ink); }
+.src-zh-text .rich-code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--surface-code);
+  border: 1px solid var(--edge-soft);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.src-zh-text {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 5px;
+  background: var(--surface-alt);
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+.source-lines mark { color: var(--ink-orange); background: var(--tint-orange); font-weight: 700; }
+.src-zh-text mark { padding: 0 2px; border-radius: 3px; }
+/* 窄容器：中文在上、英文在下，极细虚线分隔，避免挤字 */
+.src-bilingual[data-mode='bilingual'] .src-zh { order: -1; }
+.src-bilingual[data-mode='bilingual'] .src-en {
+  border-top: 1px dashed var(--edge-soft);
+  padding-top: 9px;
+}
+/* 单语模式隐藏另一栏与语言小标识，保持干净 */
+.src-bilingual[data-mode='zh'] .src-en,
+.src-bilingual[data-mode='en'] .src-zh { display: none; }
+.src-bilingual[data-mode='zh'] .src-lang-tag,
+.src-bilingual[data-mode='en'] .src-lang-tag { display: none; }
+.src-bilingual[data-mode='zh'] .src-zh-text { background: transparent; padding: 2px 0; }
+.src-bilingual[data-mode='zh'] .src-en { border-top: 0; padding-top: 0; }
+
+/* 容器内宽足够（>=520px）：英文原文与中文对照左右并列两栏 */
+@container source-box (min-width: 520px) {
+  .src-bilingual[data-mode='bilingual'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+  .src-bilingual[data-mode='bilingual'] .src-zh { order: 0; }
+  .src-bilingual[data-mode='bilingual'] .src-en {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .src-bilingual[data-mode='bilingual'] .src-en-code,
+  .src-bilingual[data-mode='bilingual'] .src-zh-text {
+    height: 100%;
+  }
+}
+/* 仅中文 / 仅英文时文本占满整行 */
+.src-bilingual[data-mode='zh'] .src-zh-text,
+.src-bilingual[data-mode='en'] .src-en-code { grid-column: 1 / -1; }
 .trial { margin-top: 22px; box-shadow: var(--pop-shadow-sm); }
 .trial fieldset {
   border: 1px solid var(--edge-soft);
@@ -146,6 +259,8 @@ body:has(.study-shell) { overflow: auto; }
 .decision-row .choice-list { margin-bottom: 0; }
 .comparison > p:first-child { color: var(--ink-blue); margin-top: 0; }
 @media (min-width: 1380px) {
+  /* 学习模式不渲染 InspectorPanel，去掉全局三列网格右侧的空轨道，把宽度让给精读双栏 */
+  .study-shell .workbench { grid-template-columns: 224px minmax(0, 1fr); }
   .study-shell .sidebar { position: sticky; top: 50px; height: calc(100dvh - 50px); grid-row: span 2; }
 }
 @media (max-width: 1379px) {
